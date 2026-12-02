@@ -396,6 +396,8 @@ textarea.copyfield{width:100%;min-height:96px;font-size:.84rem;font-family:var(-
 .ev h3{font-size:1.3rem;overflow-wrap:anywhere}
 .ev p{font-size:.82rem;color:var(--muted)}
 .ev .pill{display:inline-block;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-top:6px}
+.acct{max-width:520px;margin:0 auto}
+.acct .panel{gap:16px}
 .empty-state{border:1px dashed var(--gold);border-radius:6px;padding:40px;text-align:center;display:grid;gap:12px;justify-items:center;color:var(--muted)}
 .empty-state h3{font-size:1.6rem;color:var(--ink)}
 
@@ -883,6 +885,7 @@ footer.foot .wrap>span:has(.logo-foot){display:flex;align-items:center;gap:16px}
       <button class="nav-dd" type="button" id="tplMenuBtn" aria-expanded="false" aria-controls="tplMenu" data-nav="templates">Templates<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <a href="#events" data-nav="events">Events</a>
       <a href="#pricing" data-nav="pricing">Pricing</a>
+      <a href="#account" data-nav="account" id="navAcct">Sign in</a>
       <a href="#studio" data-nav="studio" class="cta">Create invite</a>
     </nav>
   </div>
@@ -1168,7 +1171,35 @@ footer.foot .wrap>span:has(.logo-foot){display:flex;align-items:center;gap:16px}
     </div>
   </div>
 </section>
-
+<section data-view="account" hidden>
+  <div class="wrap">
+    <div class="acct">
+      <div class="panel" id="acctOut">
+        <div class="label" id="acctKicker">Your account</div>
+        <h2 id="acctTitle" style="font-size:clamp(2rem,4vw,2.8rem)">Sign in to Card Aura</h2>
+        <p class="hint" id="acctWhy">Sign in to publish invitations and see your guests' RSVPs on any device. Guests don't need an account.</p>
+        <div class="seg" role="tablist" aria-label="Sign in or create account">
+          <label><input type="radio" name="acctMode" value="in" id="acctModeIn" checked><span>Sign in</span></label>
+          <label><input type="radio" name="acctMode" value="up" id="acctModeUp"><span>Create account</span></label>
+        </div>
+        <form id="acctForm" novalidate style="display:grid;gap:14px">
+          <label class="f">Email<input id="acctEmail" type="email" autocomplete="email" maxlength="120" required></label>
+          <label class="f">Password<input id="acctPass" type="password" autocomplete="current-password" minlength="8" maxlength="72" required></label>
+          <p class="hint" id="acctPassHint" hidden>At least 8 characters.</p>
+          <div class="btn-row"><button class="btn" type="submit" id="acctSubmit">Sign in</button></div>
+          <p class="err" id="acctErr" role="alert"></p>
+          <p class="hint" id="acctMsg" aria-live="polite"></p>
+        </form>
+      </div>
+      <div class="panel" id="acctIn" hidden>
+        <div class="label">Your account</div>
+        <h2 style="font-size:clamp(2rem,4vw,2.8rem)">You're signed in</h2>
+        <p><span class="hint">Signed in as</span><br><b id="acctWho"></b> <span class="tier tier-gold" id="acctAdmin" hidden>Admin</span></p>
+        <div class="btn-row"><a class="btn" href="#events">My invitations</a><a class="btn ghost" href="#studio">Create invite</a><button class="btn ghost" type="button" id="acctOutBtn">Sign out</button></div>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer class="foot"><div class="wrap"><nav class="foot-cats" id="footCats" aria-label="Occasions"></nav><span><svg class="ca-logo logo-foot" viewBox="0 0 1320 880" role="img" aria-label="CardAura"><g fill="currentColor" font-family="'Playfair Display',Georgia,serif"><text x="133" y="640" font-size="886" font-weight="400">C</text><text x="466" y="640" font-size="898" font-weight="400">A</text><text x="-15" y="852" font-size="310" font-weight="500" textLength="1335" lengthAdjust="spacingAndGlyphs">CardAura</text></g></svg><span class="foot-tag">Paperless invitations</span></span><a class="insta" href="https://www.instagram.com/CardAuraofficial/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@CardAuraofficial</a><span id="footImpact"></span></div></footer>
@@ -1194,6 +1225,7 @@ footer.foot .wrap>span:has(.logo-foot){display:flex;align-items:center;gap:16px}
 <button class="music-btn" id="musicBtn" type="button" hidden><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="musicLbl">Music on</span></button>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 (function(){
 "use strict";
@@ -2000,15 +2032,50 @@ function closeExperience(){if(XP.phase==="done")return;XP.phase="done";Intro.sto
  setTimeout(function(){xp.hidden=true;document.documentElement.style.overflow="";var c=$("#xpCanvas");c.getContext("2d").clearRect(0,0,c.width,c.height);$("#xpLetter").textContent="";xp.classList.remove("full");$("#xpFull").hidden=true;$("#xpFull").classList.remove("open");$("#xpFullIn").textContent="";$("#xpStage").hidden=false;var d=XP.done;XP.done=null;if(d)d()},700)}
 
 /* ---------- store: shared db + assets when available, this browser otherwise ---------- */
-var S={invites:{},rsvps:[],me:null,mode:"local",loaded:true,err:""};var DB=null,ASSETS=null,DL=null;var LSK="cardaura.v1";var pending={};
+var S={invites:{},rsvps:[],me:null,mode:"local",loaded:true,err:"",stats:null};var DB=null,ASSETS=null,DL=null;
+var SB_URL="https://wsngcirvdjudbzutvhiz.supabase.co",SB_KEY="sb_publishable_hbS5jty2UgH4MzNQRZVbZA_Yzmlo-oq";
+var SB=null,AUTH={user:null,admin:false},LOCAL_ME="",loadState={},afterAuth="";var LSK="cardaura.v1";var pending={};
 function localLoad(){var j=lsGet(LSK,{});S.invites=j.invites||{};S.rsvps=j.rsvps||[]}
 function localSave(){lsSet(LSK,{invites:S.invites,rsvps:S.rsvps})}
-function saveInvite(id,data){if(DB)return DB.doc("invites/"+id).set(data);S.invites[id]=data;localSave();changed();return Promise.resolve()}
-function updateInvite(id,patch){if(DB)return DB.doc("invites/"+id).update(patch);Object.assign(S.invites[id],patch);localSave();changed();return Promise.resolve()}
-function addRsvp(r){if(DB)return DB.collection("rsvps").add(r);r.id=rid();S.rsvps.push(r);localSave();changed();return Promise.resolve()}
+function rowInv(x){return Object.assign({},x.data||{},{plan:x.plan,createdBy:x.owner})}
+function rowRsvp(x){return Object.assign({},x.data||{},{id:x.id,inviteId:x.invitation_id})}
+function setRsvpsFor(id,list){S.rsvps=S.rsvps.filter(function(r){return r.inviteId!==id}).concat(list||[])}
+function sbFail(e){var x=new Error((e&&e.message)||"Request failed");x.code=(e&&(e.code||e.status))||"error";return x}
+async function loadInvite(id,silent){if(!SB||loadState[id]==="loading")return;if(!silent)loadState[id]="loading";
+ try{var res=await SB.rpc("get_invitation",{p_id:id});if(res.error)throw res.error;var d=res.data;
+  if(!d){loadState[id]="missing";delete S.invites[id]}else{S.invites[id]=d.data;setRsvpsFor(id,d.rsvps||[]);loadState[id]="ok"}}
+ catch(e){if(!silent){loadState[id]="error";S.err="Couldn't open the invitation. Check your connection and try again."}}
+ changed()}
+var mineAt=0;
+async function loadMine(force){if(!SB||!AUTH.user)return;if(!force&&Date.now()-mineAt<15000)return;mineAt=Date.now();S.loaded=false;changed();
+ try{var q=SB.from("invitations").select("id,plan,owner,data").order("created_at",{ascending:false}).limit(1000);var res=await q;if(res.error)throw res.error;
+  var ids=[];res.data.forEach(function(x){S.invites[x.id]=rowInv(x);loadState[x.id]="ok";ids.push(x.id)});
+  for(var i=0;i<ids.length;i+=100){var part=ids.slice(i,i+100);var rr=await SB.from("rsvps").select("id,invitation_id,data").in("invitation_id",part).order("created_at");if(rr.error)throw rr.error;
+   part.forEach(function(id){setRsvpsFor(id,rr.data.filter(function(x){return x.invitation_id===id}).map(rowRsvp))})}
+  S.err=""}
+ catch(e){S.err="Couldn't load your invitations. Check your connection, then reopen the page."}
+ S.loaded=true;changed()}
+async function loadStats(){if(!SB)return;try{var res=await SB.rpc("public_stats");if(!res.error&&res.data){S.stats=res.data;renderImpact()}}catch(e){}}
+async function setUser(u){var was=AUTH.user&&AUTH.user.id;AUTH.user=u||null;S.me=u?u.id:LOCAL_ME;
+ if((u&&u.id)!==was){AUTH.admin=false;if(was){Object.keys(S.invites).forEach(function(id){if(S.invites[id].createdBy===was){delete S.invites[id];delete loadState[id];setRsvpsFor(id,[])}})}
+  if(u){try{var a=await SB.rpc("is_admin");AUTH.admin=!a.error&&a.data===true}catch(e){}mineAt=0;loadMine(true)}}
+ syncAuthUi();changed()}
+function saveInvite(id,data){if(SB){if(!AUTH.user){var x=new Error("Sign in first");x.code="signin";return Promise.reject(x)}
+  return SB.from("invitations").insert({id:id,plan:data.plan,data:data}).then(function(res){if(res.error)throw sbFail(res.error);S.invites[id]=Object.assign({},data,{createdBy:AUTH.user.id});loadState[id]="ok";S.stats=null;loadStats();changed()})}
+ if(DB)return DB.doc("invites/"+id).set(data);S.invites[id]=data;localSave();changed();return Promise.resolve()}
+function updateInvite(id,patch){if(SB){var nd=Object.assign({},S.invites[id],patch);var stored=Object.assign({},nd);delete stored.createdBy;
+  return SB.from("invitations").update({data:stored}).eq("id",id).select("id,plan,owner,data").then(function(res){if(res.error)throw sbFail(res.error);if(!res.data||!res.data.length){var x=new Error("Not allowed");x.code="not_granted";throw x}S.invites[id]=rowInv(res.data[0]);changed()})}
+ if(DB)return DB.doc("invites/"+id).update(patch);Object.assign(S.invites[id],patch);localSave();changed();return Promise.resolve()}
+function addRsvp(r){if(SB){return SB.rpc("add_rsvp",{p_id:r.inviteId,p_data:r}).then(function(res){if(res.error)throw sbFail(res.error);S.rsvps.push(res.data);changed()})}
+ if(DB)return DB.collection("rsvps").add(r);r.id=rid();S.rsvps.push(r);localSave();changed();return Promise.resolve()}
 function rsvpsFor(id){return S.rsvps.filter(function(r){return r.inviteId===id}).sort(function(a,b){return (a.at||0)-(b.at||0)})}
 async function initStore(){
- localLoad();var me=lsGet("cardaura.me",null);if(!me){me="local-"+rid();lsSet("cardaura.me",me)}S.me=me;changed();
+ localLoad();var me=lsGet("cardaura.me",null);if(!me){me="local-"+rid();lsSet("cardaura.me",me)}S.me=me;LOCAL_ME=me;if(!DL)DL=fileSaver();changed();
+ if(window.supabase&&typeof window.supabase.createClient==="function"){try{SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}})}catch(e){SB=null}}
+ if(SB){S.mode="db";S.invites={};S.rsvps=[];S.loaded=true;S.err="";syncAuthUi();changed();
+  SB.auth.onAuthStateChange(function(ev,session){setTimeout(function(){setUser(session&&session.user)},0)});
+  try{var gs=await SB.auth.getSession();await setUser(gs.data&&gs.data.session&&gs.data.session.user)}catch(e){}
+  loadStats();setInterval(function(){if(lastView==="invite"&&curInv&&!document.hidden)loadInvite(curInv,true)},20000);return}
  if(!(window.claude&&typeof window.claude.use==="function"))return;
  var got=[null,null,null,null];
  try{got=await Promise.all(["db","user","assets","downloads"].map(function(n){return window.claude.use(n).catch(function(){return null})}))}catch(e){}
@@ -2022,6 +2089,10 @@ async function initStore(){
  db.collection("invites").onSnapshot(function(s){var o={};s.docs.forEach(function(d){o[d.id]=d.data()});S.invites=o;mark(1);changed()},fail);
  db.collection("rsvps").onSnapshot(function(s){S.rsvps=s.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x});mark(2);changed()},fail);
 }
+function fileSaver(){return{save:function(o){return new Promise(function(res,rej){try{var b=new Blob([o.data],{type:"text/calendar"});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=o.filename||"event.ics";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1000);res()}catch(e){rej(e)}})}}}
+function syncAuthUi(){var u=AUTH.user;var n=$("#navAcct");if(n){n.textContent=u?"Account":"Sign in";n.hidden=!SB}
+ var o=$("#acctOut"),i=$("#acctIn");if(!o)return;o.hidden=!!u;i.hidden=!u;if(u){$("#acctWho").textContent=u.email||"";$("#acctAdmin").hidden=!AUTH.admin}
+ var ch=$("#evAll")&&$("#evAll").parentNode;if(ch)ch.hidden=S.mode==="db"&&!AUTH.admin}
 function syncUploadUi(){var ok=!!ASSETS;$("#vidNote").textContent=ok?"":"Video uploads are available when you open Card Aura signed in with access to add content. You can still preview a video here.";$("#rVidWrap").hidden=!ok;$("#mediaBtns").hidden=!ok}
 
 /* ---------- toast & copy ---------- */
@@ -2032,7 +2103,7 @@ function copyText(text,okMsg){var fb=function(){var f=$("#copyField");if(f&&!$("
 /* ---------- eco ---------- */
 function ecoFor(inv,id){var rs=rsvpsFor(id);var heads=rs.reduce(function(a,r){return a+(r.status==="no"?0:(+r.heads||1))},0);var cards=Math.max(+inv.guests||0,rs.length,heads);
  return{cards:cards,paper:cards*ECO.paper,a4:Math.round(cards*ECO.paper/ECO.a4)}}
-function totals(){var t={invites:0,cards:0,paper:0,a4:0};Object.keys(S.invites).forEach(function(id){var e=ecoFor(S.invites[id],id);t.invites++;t.cards+=e.cards;t.paper+=e.paper;t.a4+=e.a4});return t}
+function totals(){if(S.stats){var c=+S.stats.cards||0;return{invites:+S.stats.invites||0,cards:c,paper:c*ECO.paper,a4:Math.round(c*ECO.paper/ECO.a4)}}var t={invites:0,cards:0,paper:0,a4:0};Object.keys(S.invites).forEach(function(id){var e=ecoFor(S.invites[id],id);t.invites++;t.cards+=e.cards;t.paper+=e.paper;t.a4+=e.a4});return t}
 
 /* ---------- HOME ---------- */
 var HERO_INV={tpl:"mughal",lang:"en",date:isoOffset(30),music:"canon",intro:"fireworks"};
@@ -2111,6 +2182,7 @@ function renderPreview(){var t=TPL[draft.tpl];syncPlan();$("#kittyFields").hidde
  var n=Math.max(0,+draft.guests||0);var m=$("#ecoMini");m.textContent="";m.appendChild(h("b",null,kg(n*ECO.paper)));m.appendChild(h("span",null,"of paper saved by not printing "+num(n)+" cards, about "+num(Math.round(n*ECO.paper/ECO.a4))+" A4 sheets"))}
 function parseMembers(s){return (s||"").split(/[\n,]+/).map(function(x){return x.trim()}).filter(Boolean).slice(0,40).map(function(n){return{name:n.slice(0,30),paid:false,drawn:false}})}
 async function publish(e){e.preventDefault();var err=$("#studioErr");err.textContent="";
+ if(SB&&!AUTH.user){afterAuth="studio";location.hash="account";setTimeout(function(){$("#acctWhy").textContent="Sign in or create a free account to publish your invitation. Your design is saved and waiting in the studio."},0);return}
  if(!draft.title.trim()){err.textContent="Add an event name so guests know what they're invited to.";$("#fTitle").focus();return}
  if(!parseDate(draft.date)){err.textContent="Pick the event date.";$("#fDate").focus();return}
  var pl0=PLAN[draft.plan]?draft.plan:"silver",tt0=TPL[draft.tpl];if(PRANK[tt0.tier]>PRANK[pl0]){err.textContent=tt0.name+" is a "+PLAN[tt0.tier].n+" template. Choose "+PLAN[tt0.tier].n+" in Plan, or pick another template.";return}
@@ -2128,7 +2200,7 @@ async function publish(e){e.preventDefault();var err=$("#studioErr");err.textCon
   btn.textContent="Publishing…";pending[id]=true;await saveInvite(id,inv);
   draft=blankDraft(draft.tpl);lsSet(DKEY,draft);fillStudio();renderPreview();$("#vidClear").click();$("#songClear").click();
   lsSet("cardaura.seen."+id,true);location.hash="inv-"+id;toast(vidSkipped?"Invitation published without the video. Uploads need content access.":songSkipped?"Published with a built-in soundtrack. Uploading your own song needs content access.":"Invitation published")}
- catch(x){delete pending[id];var code=x&&x.code;err.textContent=code==="not_granted"?"You don't have permission to publish here. Ask the owner for access.":code==="too_large"||code==="quota_exceeded"?"The video is too large to store. Try a shorter clip.":code==="unsupported_type"?"That file format isn't supported. Use MP4 for video, and M4A or MP4 for your song.":"Couldn't publish the invitation"+(x&&x.message?": "+x.message:"")+". Try again."}
+ catch(x){delete pending[id];var code=x&&x.code;err.textContent=code==="signin"?"Sign in to publish your invitation.":code==="23505"?"That invitation code is taken. Press Publish again.":code==="not_granted"?"You don't have permission to publish here. Ask the owner for access.":code==="too_large"||code==="quota_exceeded"?"The video is too large to store. Try a shorter clip.":code==="unsupported_type"?"That file format isn't supported. Use MP4 for video, and M4A or MP4 for your song.":"Couldn't publish the invitation"+(x&&x.message?": "+x.message:"")+". Try again."}
  finally{btn.disabled=false;btn.textContent="Publish invitation"}}
 
 /* ---------- INVITE ---------- */
@@ -2146,6 +2218,8 @@ function mapsUrl(v,dir){return dir?"https://www.google.com/maps/dir/?api=1&desti
 function linkBtn(text,href,cls,icon){var a=h("a",cls||"btn small");a.href=href;a.target="_blank";a.rel="noopener";if(icon)a.innerHTML=svgIcon(icon);a.appendChild(document.createTextNode(text));return a}
 function showInvite(id,fresh){
  var inv=S.invites[id]||demoInv(id);var miss=$("#invMissing"),main=$("#invMain");
+ if(!inv&&SB&&loadState[id]!=="missing"&&loadState[id]!=="error"){if(loadState[id]!=="loading")loadInvite(id);pending[id]=true}
+ else if(!inv&&SB)delete pending[id];
  if(!inv){main.hidden=true;miss.hidden=false;miss.textContent="";curInv=null;
   if(!S.loaded||pending[id]){miss.appendChild(h("p",null,"Opening the invitation…"))}
   else{miss.appendChild(h("h3",null,"No invitation matches that code"));miss.appendChild(h("p",null,"Check the code with your host. Codes are letters and numbers, like k3x9qa2mf."));var a=h("a","btn","Enter a code");a.href="#events";miss.appendChild(a);if(S.err)miss.appendChild(h("p","err",S.err))}
@@ -2233,11 +2307,14 @@ async function submitRsvp(e){e.preventDefault();var id=curInv;if(!id)return;var 
 /* ---------- EVENTS ---------- */
 var evMine=false;
 function renderEvents(){var note=$("#modeNote");note.textContent="";note.appendChild(h("span","dot"+(S.mode==="db"?"":" off")));
- note.appendChild(document.createTextNode(S.mode==="db"?"Live: invitations and RSVPs are shared with everyone who opens Card Aura.":"Demo mode: invitations and RSVPs are saved in this browser only. Open Card Aura signed in to share them."));
+ if(S.mode==="db"&&!AUTH.user){note.appendChild(document.createTextNode("Sign in to see the invitations you've published and their RSVPs."));}else
+ note.appendChild(document.createTextNode(S.mode==="db"?(AUTH.admin&&!evMine?"Admin view: every invitation on Card Aura.":"Your invitations and their RSVPs, saved to your account."):"Demo mode: invitations and RSVPs are saved in this browser only. Open Card Aura signed in to share them."));
  var el=$("#evList");el.textContent="";
+ if(S.mode==="db"&&!AUTH.user){var es0=h("div","empty-state");es0.style.gridColumn="1 / -1";es0.appendChild(h("h3",null,"Sign in to see your invitations"));es0.appendChild(h("p",null,"Hosts sign in to manage their invitations. Guests open an invitation with the code or link from their host."));var a0=h("a","btn","Sign in");a0.href="#account";es0.appendChild(a0);el.appendChild(es0);return}
+ if(S.mode==="db")loadMine(false);
  if(!S.loaded){el.appendChild(h("p","empty","Loading events…"));return}
  if(S.err)el.appendChild(h("p","err",S.err));
- var ids=Object.keys(S.invites).filter(function(id){return !evMine||S.invites[id].createdBy===S.me});
+ var ids=Object.keys(S.invites).filter(function(id){var mine=S.invites[id].createdBy===S.me;if(S.mode==="db"&&!AUTH.admin)return mine;return !evMine||mine});
  ids.sort(function(a,b){return String(S.invites[a].date).localeCompare(String(S.invites[b].date))});
  if(!ids.length){var es=h("div","empty-state");es.style.gridColumn="1 / -1";es.appendChild(h("h3",null,evMine?"You haven't published an invitation yet":"No invitations yet"));es.appendChild(h("p",null,"Design a card in the studio and publish it. It appears here with its RSVP count and the paper it saved."));var a=h("a","btn","Create your first invitation");a.href="#studio";es.appendChild(a);el.appendChild(es);return}
  ids.forEach(function(id){var inv=S.invites[id];var rs=rsvpsFor(id);var a=h("a","ev");a.href="#inv-"+id;var th=h("div");th.style.width="96px";th.appendChild(cardEl(inv));a.appendChild(th);
@@ -2245,7 +2322,7 @@ function renderEvents(){var note=$("#modeNote");note.textContent="";note.appendC
   var lv=living(inv.date,"en");tx.appendChild(h("span","pill",(CATN[inv.cat]||"Event")+" · "+rs.filter(function(r){return r.status!=="no"}).length+" RSVPs"+(lv?" · "+lv.t:"")));a.appendChild(tx);el.appendChild(a)})}
 
 /* ---------- router ---------- */
-var VIEWS=["home","templates","studio","events","pricing"];var lastView=null;
+var VIEWS=["home","templates","studio","events","pricing","account"];var lastView=null;
 function route(){var raw=location.hash.slice(1);var hsh="";try{hsh=decodeURIComponent(raw)}catch(e){hsh=raw}
  var view=VIEWS.indexOf(hsh)>=0?hsh:(/^inv-[a-z0-9]+$/.test(hsh)?"invite":(/^c-[a-z]+(\.[a-z-]+)?$/.test(hsh)&&CATSTYLE[hsh.slice(2).split(".")[0]])?"category":"home");
  if(view!=="invite")curInv=null;
@@ -2270,6 +2347,21 @@ $("#rsvpForm").addEventListener("submit",submitRsvp);
 ["#rVidRec","#rVidUp"].forEach(function(s){$(s).addEventListener("change",function(e){var f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;if(!/^video\//.test(f.type)){toast("Choose a video file");return}if(f.size>20*1024*1024){toast("That video is over 20 MB. Record a shorter one.");return}rVid=f;$("#rVidName").textContent="Attached: "+f.name})});
 $("#copyCode").addEventListener("click",function(){if(curInv)copyText(curInv,"Invite code copied")});
 $("#copyMsg").addEventListener("click",function(){copyText($("#copyField").value,"Message copied. Paste it into WhatsApp.")});
+function acctMode(){return $("#acctModeUp").checked?"up":"in"}
+function syncAcctMode(){var up=acctMode()==="up";$("#acctSubmit").textContent=up?"Create account":"Sign in";$("#acctPass").autocomplete=up?"new-password":"current-password";$("#acctPassHint").hidden=!up;$("#acctErr").textContent="";$("#acctMsg").textContent=""}
+document.querySelectorAll("input[name=acctMode]").forEach(function(x){x.addEventListener("change",syncAcctMode)});
+function authMsg(e){var m=String(e&&e.message||"");if(/invalid login/i.test(m))return "Email or password is wrong.";if(/not confirmed/i.test(m))return "Confirm your email first: open the link we sent you, then sign in.";if(/already registered|already been registered/i.test(m))return "There's already an account with this email. Sign in instead.";if(/rate limit|too many/i.test(m))return "Too many tries. Wait a minute and try again.";if(/password/i.test(m))return "Choose a stronger password: at least 8 characters.";return m||"Something went wrong. Try again."}
+$("#acctForm").addEventListener("submit",async function(e){e.preventDefault();if(!SB){$("#acctErr").textContent="Accounts aren't available right now. Reload the page.";return}
+ var em=$("#acctEmail").value.trim().toLowerCase(),pw=$("#acctPass").value,er=$("#acctErr"),msg=$("#acctMsg"),btn=$("#acctSubmit");er.textContent="";msg.textContent="";
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){er.textContent="Enter a valid email address.";$("#acctEmail").focus();return}
+ if(pw.length<8){er.textContent="Passwords have at least 8 characters.";$("#acctPass").focus();return}
+ btn.disabled=true;try{var up=acctMode()==="up";var res=up?await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname+"#account"}}):await SB.auth.signInWithPassword({email:em,password:pw});
+  if(res.error)throw res.error;
+  if(up&&!res.data.session){msg.textContent="Account created. Check your inbox for a confirmation link, then sign in here.";$("#acctModeIn").checked=true;$("#acctSubmit").textContent="Sign in";return}
+  $("#acctPass").value="";await setUser(res.data.user);toast(up?"Account created. You're signed in.":"Signed in");
+  if(afterAuth==="studio"){afterAuth="";location.hash="studio";setTimeout(function(){toast("You're signed in. Press Publish invitation to send it.")},300)}}
+ catch(x){er.textContent=authMsg(x)}finally{btn.disabled=false}});
+$("#acctOutBtn").addEventListener("click",async function(){if(SB){try{await SB.auth.signOut()}catch(e){}}await setUser(null);toast("Signed out");location.hash="home"});
 $("#codeForm").addEventListener("submit",function(e){e.preventDefault();var c=$("#codeInput").value.trim().toLowerCase().replace(/^.*#?inv-/,"").replace(/[^a-z0-9]/g,"");if(!c){toast("Enter the code your host sent you");return}location.hash="inv-"+c});
 $("#evAll").addEventListener("click",function(){evMine=false;$("#evAll").setAttribute("aria-pressed","true");$("#evMine").setAttribute("aria-pressed","false");renderEvents()});
 $("#evMine").addEventListener("click",function(){evMine=true;$("#evMine").setAttribute("aria-pressed","true");$("#evAll").setAttribute("aria-pressed","false");renderEvents()});
