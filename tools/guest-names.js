@@ -19,7 +19,7 @@ var GENERIC=("aap ap app aapka apka aapki apki aapke apke aap'ka sab sb sabhi su
  "the a an of to for dear's invitee invitees dr doctor prof professor engr eng hon "+
  "آپ اپ سب سبھی تمام اور کے کی کا ساتھ مع فیملی فیملیز گھر گھروالے گھر والے والے اہل اہلِ خانہ خانہ "+
  "مہمان مہمانان محترم محترمہ جناب صاحب صاحبہ بیگم انکل آنٹی بھائی بہن باجی جی دوست احباب عزیز رشتہ دار لوگ").split(/\s+/);
-var G={};GENERIC.forEach(function(w){if(w)G[w]=1});
+var G={};GENERIC.forEach(function(w){norm(w).split(" ").forEach(function(x){if(x&&x!=="&")G[x]=1})});
 function norm(s){return String(s==null?"":s).normalize("NFKC").toLowerCase()
  .replace(/[‌‍ً-ٟ]/g,"")          // zero-width joiners, Arabic diacritics
  .replace(/&/g," & ").replace(/[.,;:!?'"()\[\]{}\/\\|_*~`^-]+/g," ")
@@ -36,6 +36,6 @@ function checkName(name){var w=words(name);var letters=norm(name).replace(/[^\p{
 function checkList(names){var seen={};return names.map(function(n,i){var e=checkName(n);var k=words(n).join(" ");
  if(!e){if(seen[k]!=null)e="Same name as row "+(seen[k]+1)+". Each guest needs their own name.";else seen[k]=i}
  return{row:i+1,name:String(n==null?"":n).trim(),error:e}})}
-var api={checkName:checkName,checkList:checkList,normalize:norm};
+var api={checkName:checkName,checkList:checkList,normalize:norm,generic:GENERIC.filter(Boolean)};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.GuestNames=api;
 })(this);

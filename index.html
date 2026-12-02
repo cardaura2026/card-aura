@@ -1281,6 +1281,7 @@ footer.foot .wrap>span:has(.logo-foot){display:flex;align-items:center;gap:16px}
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="tools/guest-names.js"></script>
 <script>
 (function(){
 "use strict";
@@ -2248,6 +2249,7 @@ async function publish(e){e.preventDefault();var err=$("#studioErr");err.textCon
  inv.songLink=safeLink(draft.songLink);inv.impact=draft.impact!==false;
  if(t.story){inv.bism=draft.bism!==false;inv.scratch=draft.scratch!==false;inv.wording=(draft.wording||"").trim().slice(0,240);["p1","p2"].forEach(function(k){inv[k]=(draft[k]||"").trim().slice(0,40);inv[k+"par"]=(draft[k+"par"]||"").trim().slice(0,60)});
   inv.fns=(Array.isArray(draft.fns)?draft.fns:[]).filter(function(x){return x&&String(x.n||"").trim()&&parseDate(x.d)}).slice(0,4).map(function(x){return{n:String(x.n).trim().slice(0,30),d:x.d,t:/^\d{2}:\d{2}/.test(x.t||"")?x.t:"",v:String(x.v||"").trim().slice(0,120)}})}
+ if(t.cat==="kitty"&&window.GuestNames){var badM=GuestNames.checkList(parseMembers(draft.members).map(function(m){return m.name})).filter(function(x){return x.error})[0];if(badM){err.textContent="Kitty member "+badM.row+" (“"+badM.name+"”): "+badM.error;$("#fMembers").focus();return}}
  if(t.cat==="kitty"){inv.kitty={amount:Math.max(0,+draft.amount||0),members:parseMembers(draft.members),next:""}}
  var btn=$("#publishBtn");btn.disabled=true;var vidSkipped=false,songSkipped=false;
  try{
@@ -2349,6 +2351,7 @@ function drawHost(inv,id,btn){var k=inv.kitty;var ms=k.members.slice();var elig=
   if(n<steps)setTimeout(tick,60+n*12);else{ms[pick]=Object.assign({},ms[pick],{drawn:true});setTimeout(function(){updateInvite(id,{kitty:Object.assign({},k,{members:ms,next:ms[pick].name})}).then(function(){toast(ms[pick].name+" hosts next month")}).catch(function(){btn.disabled=false;toast("Couldn't save the draw. Try again.")})},500)}})()}
 async function submitRsvp(e){e.preventDefault();var id=curInv;if(!id)return;var err=$("#rsvpErr");err.textContent="";var name=$("#rName").value.trim();
  if(!name){err.textContent="Add your name so the host knows who's coming.";$("#rName").focus();return}
+ if(window.GuestNames&&GuestNames.checkName(name)){err.textContent="Write your own name, like “Ayesha Khan” or “Ayesha & family”. Generic names like “Aap” or “You and your family” aren't accepted.";$("#rName").focus();return}
  var st=(document.querySelector("input[name=rStatus]:checked")||{}).value||"yes";var mood=(document.querySelector("input[name=rMood]:checked")||{}).value||"excited";
  var r={inviteId:id,name:name.slice(0,40),status:st,heads:Math.min(20,Math.max(1,+$("#rHeads").value||1)),mood:mood,note:$("#rNote").value.trim().slice(0,160),video:"",by:S.me,at:Date.now()};
  var b=$("#rsvpBtn");b.disabled=true;
@@ -2357,7 +2360,7 @@ async function submitRsvp(e){e.preventDefault();var id=curInv;if(!id)return;var 
   if(rGif&&ASSETS){b.textContent="Uploading GIF…";r.gif=await uploadMedia(rGif.b,rGif.name);r.gifKind=/^video\//.test(rGif.b.type)?"video":"image"}
   if(rStk&&STICKERS[rStk])r.sticker=rStk;
   b.textContent="Sending…";await addRsvp(r);lsSet("cardaura.sent."+id,name);$("#rNote").value="";rVid=null;$("#rVidName").textContent="";resetWish();toast(st==="no"?"Reply sent. The host will miss you.":"RSVP sent. Your colour now glows around the card.")}
- catch(x){var c=x&&x.code;err.textContent=c==="not_granted"?"You need to be signed in with access to this page to RSVP.":c==="unsupported_type"?"That file type isn't supported. Use MP4 or M4A for audio and video, or GIF, JPG or PNG for images.":"Couldn't send your RSVP. Try again."}
+ catch(x){var c=x&&x.code;err.textContent=/generic_name/.test(x&&x.message||"")?"Write your own name, like “Ayesha Khan” or “Ayesha & family”. Generic names aren't accepted.":c==="not_granted"?"You need to be signed in with access to this page to RSVP.":c==="unsupported_type"?"That file type isn't supported. Use MP4 or M4A for audio and video, or GIF, JPG or PNG for images.":"Couldn't send your RSVP. Try again."}
  finally{b.disabled=false;b.textContent="Send RSVP"}}
 
 /* ---------- EVENTS ---------- */
