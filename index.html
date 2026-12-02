@@ -717,7 +717,10 @@ footer.foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:
 @media (max-width:620px){.plans{grid-template-columns:minmax(0,1fr)}}
 #invMain.free-plan #invWhen,#invMain.free-plan #invWhere,#invMain.free-plan #invVideo,#invMain.free-plan #invSong,#invMain.free-plan #rsvpForm,#invMain.free-plan #invStats,#invMain.free-plan #invKitty,#invMain.free-plan #invWall{display:none!important}
 .plan-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:28px 24px;display:flex;flex-direction:column;gap:14px}
-.plan-card.hl{border-color:var(--accent);box-shadow:0 22px 44px -22px rgba(110,31,51,.5);background:var(--paper)}
+.plan-card{cursor:pointer;transition:border-color .25s,box-shadow .25s,background .25s,transform .25s}
+.plan-card:hover{border-color:var(--gold)}
+.plan-card.hl{border-color:var(--accent);box-shadow:0 22px 44px -22px rgba(110,31,51,.5);background:var(--paper);transform:translateY(-4px)}
+.plan-card .btn{transition:background .25s,color .25s}
 .plan-card .tag{position:absolute;top:-11px;left:24px;background:var(--accent);color:var(--accent-ink);font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;padding:4px 10px;border-radius:3px;font-weight:700}
 .plan-top{display:flex;align-items:center;gap:12px}
 .plan-top h3{font-family:var(--f-display);font-size:2rem;font-weight:600;line-height:1}
@@ -1484,11 +1487,13 @@ var PLAN={},PRANK={};PLANS.forEach(function(p,i){PLAN[p.k]=p;PRANK[p.k]=i});
 function isBasic(k){return k in PRANK&&PRANK[k]<=PRANK.silver}
 function planPrice(p,guests){if(p.price==null)return null;if(!p.price)return 0;return p.price*Math.max(1,Math.ceil((+guests||0)/50))}
 function rs_(n){return "Rs "+num(n)}
-function renderPlans(){var el=$("#plans");if(!el)return;el.textContent="";PLANS.forEach(function(p){var c=h("div","plan-card"+(p.k==="gold"?" hl":""));if(p.k==="gold")c.appendChild(h("span","tag","Most popular"));
+var planSel="gold";
+function selectPlanCard(k){planSel=k;document.querySelectorAll("#plans .plan-card").forEach(function(c){var on=c.getAttribute("data-plan")===k;c.classList.toggle("hl",on);c.setAttribute("aria-pressed",String(on));var b=c.querySelector(".btn");if(b)b.classList.toggle("ghost",!on)})}
+function renderPlans(){var el=$("#plans");if(!el)return;el.textContent="";PLANS.forEach(function(p){var c=h("div","plan-card"+(p.k===planSel?" hl":""));c.setAttribute("data-plan",p.k);c.tabIndex=0;c.setAttribute("role","button");c.setAttribute("aria-pressed",String(p.k===planSel));c.setAttribute("aria-label",p.n+" plan");c.addEventListener("click",function(e){if(!e.target.closest(".btn"))selectPlanCard(p.k)});c.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target===c){e.preventDefault();selectPlanCard(p.k)}});if(p.k==="gold")c.appendChild(h("span","tag","Most popular"));
  var top=h("div","plan-top");top.appendChild(h("span","medal "+p.k));top.appendChild(h("h3",null,p.n));c.appendChild(top);c.appendChild(h("p","hint",p.desc));
  var pr=h("div","plan-price",!p.price?"Free":(p.k==="gold"?"From ":"")+rs_(p.price));pr.appendChild(h("small",null,!p.price?"No card needed":"per 50 invitation links"));c.appendChild(pr);
  var n=TEMPLATES.filter(function(t){return PRANK[t.tier]<=PRANK[p.k]}).length;var ul=h("ul");p.feat.forEach(function(x){ul.appendChild(h("li",null,x))});c.appendChild(ul);
- var b=h("a","btn"+(p.k==="gold"?"":" ghost"),"Choose "+p.n);b.href="#studio";b.addEventListener("click",function(){draft.plan=p.k;var t=TPL[draft.tpl];if(PRANK[t.tier]>PRANK[p.k]){var first=TEMPLATES.filter(function(x){return x.tier===p.k||PRANK[x.tier]<=PRANK[p.k]})[0];if(first){useTemplate(first.id);draft.plan=p.k}}lsSet(DKEY,draft);fillStudio();renderPreview()});c.appendChild(b);el.appendChild(c)})}
+ var b=h("a","btn"+(p.k===planSel?"":" ghost"),"Choose "+p.n);b.href="#studio";b.addEventListener("click",function(){planSel=p.k;draft.plan=p.k;var t=TPL[draft.tpl];if(PRANK[t.tier]>PRANK[p.k]){var first=TEMPLATES.filter(function(x){return x.tier===p.k||PRANK[x.tier]<=PRANK[p.k]})[0];if(first){useTemplate(first.id);draft.plan=p.k}}lsSet(DKEY,draft);fillStudio();renderPreview()});c.appendChild(b);el.appendChild(c)})}
 function syncPlan(){var el=$("#planEst");if(!el)return;var pl=PLAN[draft.plan]||PLAN.free;var basic=isBasic(pl.k);
  ["#fMusic","#fIntro","#musicPrev","#xpPrev"].forEach(function(q){var x=$(q);if(x)x.disabled=basic&&q!=="#xpPrev"});if(basic){if(draft.music!=="none"||draft.intro!=="none"){draft.music="none";draft.intro="none";lsSet(DKEY,draft);if(Music.playing)Music.stop()}$("#fMusic").value="none";$("#fIntro").value="none";$("#songPick").hidden=true}
  $("#silverNote").hidden=!basic;$("#vidFields").hidden=basic;if(basic&&vidFile)$("#vidClear").click();var t=TPL[draft.tpl]||TEMPLATES[0];var r=$("#plan-"+pl.k);if(r)r.checked=true;el.className="plan-est";
