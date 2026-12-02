@@ -712,14 +712,17 @@ footer.foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:
 .sc .sway,.sc .drift,.sc .shim,.sc .jet{animation:none}
 
 /* plans and pricing */
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch;margin-top:10px}
-@media (max-width:880px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:stretch;margin-top:10px}
+@media (max-width:1100px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.plans{grid-template-columns:minmax(0,1fr)}}
+#invMain.free-plan #invWhen,#invMain.free-plan #invWhere,#invMain.free-plan #invVideo,#invMain.free-plan #invSong,#invMain.free-plan #rsvpForm,#invMain.free-plan #invStats,#invMain.free-plan #invKitty,#invMain.free-plan #invWall{display:none!important}
 .plan-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:28px 24px;display:grid;gap:14px;align-content:start}
 .plan-card.hl{border-color:var(--accent);box-shadow:0 22px 44px -22px rgba(110,31,51,.5);background:var(--paper)}
 .plan-card .tag{position:absolute;top:-11px;left:24px;background:var(--accent);color:var(--accent-ink);font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;padding:4px 10px;border-radius:3px;font-weight:700}
 .plan-top{display:flex;align-items:center;gap:12px}
 .plan-top h3{font-family:var(--f-display);font-size:2rem;font-weight:600;line-height:1}
 .medal{width:38px;height:38px;border-radius:50%;flex:none;box-shadow:inset 0 -3px 6px rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.15)}
+.medal.free{background:radial-gradient(circle at 35% 30%,#ffffff,#e9dfcb 45%,#b9a98a)}
 .medal.silver{background:radial-gradient(circle at 35% 30%,#ffffff,#c8ccd2 45%,#8d939b)}
 .medal.gold{background:radial-gradient(circle at 35% 30%,#fff3c4,#e0b84c 45%,#9c7426)}
 .medal.platinum{background:radial-gradient(circle at 35% 30%,#ffffff,#dcdde4 40%,#9aa1b5 70%,#6d7489)}
@@ -728,7 +731,7 @@ footer.foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:
 .plan-card ul{display:grid;gap:8px;padding-left:18px;font-size:.92rem}
 .plan-card .btn{justify-self:start;margin-top:6px}
 .tier{display:inline-block;font-family:var(--f-body);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:2px 7px;border-radius:3px;margin-left:8px;vertical-align:middle}
-.tier-silver{background:#e3e5e9;color:#454b54}.tier-gold{background:#f3e2b3;color:#6b4e0e}.tier-platinum{background:#2f2a3a;color:#ece8f6}
+.tier-free{background:#e9efe0;color:#3f5a2a}.tier-silver{background:#e3e5e9;color:#454b54}.tier-gold{background:#f3e2b3;color:#6b4e0e}.tier-platinum{background:#2f2a3a;color:#ece8f6}
 .pay-methods{display:flex;flex-wrap:wrap;gap:8px}
 .pay-methods span{border:1px solid var(--line);border-radius:4px;padding:7px 12px;font-size:.84rem;background:var(--paper);font-weight:500}
 .plan-est{font-size:.95rem;line-height:1.5}
@@ -947,6 +950,7 @@ footer.foot .wrap>span:has(.logo-foot){display:flex;align-items:center;gap:16px}
         <fieldset class="panel">
           <legend>Plan</legend>
           <div class="seg" role="radiogroup" aria-label="Plan">
+            <label><input type="radio" name="plan" value="free" id="plan-free"><span>Free</span></label>
             <label><input type="radio" name="plan" value="silver" id="plan-silver"><span>Silver</span></label>
             <label><input type="radio" name="plan" value="gold" id="plan-gold"><span>Gold</span></label>
             <label><input type="radio" name="plan" value="platinum" id="plan-platinum"><span>Platinum</span></label>
@@ -992,7 +996,7 @@ footer.foot .wrap>span:has(.logo-foot){display:flex;align-items:center;gap:16px}
         </fieldset>
         <fieldset class="panel" id="expFields">
           <legend>Opening experience</legend>
-          <p class="plan-est warn" id="silverNote" hidden>Silver is the free, basic plan: no music, intros or video message. Choose Gold or Platinum to add them.</p>
+          <p class="plan-est warn" id="silverNote" hidden>Free and Silver are the basic plans: no music, intros or video message. Choose Gold or Platinum to add them.</p>
           <div class="opt-row">
             <label class="f">Soundtrack<select id="fMusic"></select></label>
             <button class="btn ghost small" type="button" id="musicPrev">Play</button>
@@ -1152,7 +1156,7 @@ footer.foot .wrap>span:has(.logo-foot){display:flex;align-items:center;gap:16px}
 
 <section data-view="pricing" hidden>
   <div class="wrap">
-    <div class="sec-head" style="margin-top:0"><div><div class="label">Plans · prices in PKR</div><h2>Choose your plan</h2><p>Silver is free. Gold and Platinum are priced per 50 invitation links sent. Every plan is paperless and includes the envelope opening, RSVP, map, calendar, countdown and guest wishes.</p></div></div>
+    <div class="sec-head" style="margin-top:0"><div><div class="label">Plans · prices in PKR</div><h2>Choose your plan</h2><p>Free gives you the card on its own. Silver, Gold and Platinum are priced per 50 invitation links sent and add the envelope opening, RSVP, map, calendar, countdown and guest wishes.</p></div></div>
     <div class="plans" id="plans"></div>
     <div class="panel" style="margin-top:28px">
       <h3>How you pay</h3>
@@ -1269,11 +1273,12 @@ footer.foot .wrap>span:has(.logo-foot){display:flex;align-items:center;gap:16px}
 
       <section id="p-revenue">
         <h2>Revenue model</h2>
-        <p>Three plans: Silver is free, and Gold and Platinum are priced per 50 invitation links sent. Prices are proposals to test in the research phase.</p>
+        <p>Four plans: Free gives the card on its own, and Silver, Gold and Platinum are priced per 50 invitation links sent. Prices are proposals to test in the research phase.</p>
         <div class="tbl"><table>
           <thead><tr><th>Plan</th><th>Who it's for</th><th>Includes</th><th class="num">Price (proposed)</th></tr></thead>
           <tbody>
-            <tr><td><b>Silver</b></td><td>Everyone</td><td>Basic templates, envelope opening, RSVP, map and calendar, text wishes and stickers; no music or video</td><td class="num">Free</td></tr>
+            <tr><td><b>Free</b></td><td>Everyone</td><td>Basic templates for every category; the card only, with no envelope, RSVP, map or wishes</td><td class="num">Free</td></tr>
+            <tr><td><b>Silver</b></td><td>Everyone</td><td>Basic templates, envelope opening, RSVP, map and calendar, text wishes and stickers; no music or video</td><td class="num">Rs 3,500 per 50 links</td></tr>
             <tr><td><b>Gold</b></td><td>Weddings, birthdays, social events</td><td>Premium templates and character greetings, music library and your own song, video message, up to 3 edits after sending</td><td class="num">From Rs 7,500 per 50 links</td></tr>
             <tr><td><b>Platinum</b></td><td>Weddings and big celebrations</td><td>Story cards with every function, unlimited edits, everything in Gold</td><td class="num">Rs 10,000 per 50 links</td></tr>
             <tr><td><b>Kitty Circle Club</b></td><td>Kitty groups</td><td>Rotation draw, payment tracker, 12 themed cards a year</td><td class="num">Rs 299 per group per month</td></tr>
@@ -1469,11 +1474,13 @@ var TEMPLATES=[
 ];
 var SUB_OF={boardroom:"conference",summit:"launch",confetti:"milestone",neon:"party",star:"kids-space",premiere:"milestone",mughal:"nikah",ivory:"walima",marigold:"baraat",mehndi:"mehndi",blush:"bridal",champagne:"bridal",rooftop:"gettogether",picnic:"gettogether",kittyglam:"kitty",chai:"kitty",cloud:"baby",azadi:"azaadi",chaand:"eidfitr",milad:"milaad",ring:"engagement",hunza:"engagement",golden:"anniversary",clifton:"anniversary",gradcap:"graduation",griha:"housewarming",voyage:"farewell"};
 var GOLD_IDS=["diwali","christmas","halloween","basant","costume","eidadha","mughal","marigold","mehndi","premiere","comic","sakura","jungle","fairy","galaxy","dino","gala","ring","mayun","dholkiraat","qawali","gharoli","sehra","baatpakki"];
-TEMPLATES.forEach(function(t){if(SUB_OF[t.id])t.sub=SUB_OF[t.id];t.major=SUBMAJ[t.sub]||"social";t.tier=t.story?"platinum":GOLD_IDS.indexOf(t.id)>=0?"gold":"silver"});
-var PLANS=[{k:"silver",n:"Silver",price:0,edits:0,desc:"Basic templates, free",feat:["Basic templates for every category","Wax-seal envelope opening and countdown","RSVP, Google Maps and calendar","Text wishes and stickers from guests","No music, intros or video"]},
+TEMPLATES.forEach(function(t){if(SUB_OF[t.id])t.sub=SUB_OF[t.id];t.major=SUBMAJ[t.sub]||"social";t.tier=t.story?"platinum":GOLD_IDS.indexOf(t.id)>=0?"gold":"free"});
+var PLANS=[{k:"free",n:"Free",price:0,edits:0,desc:"Basic templates, cards only",feat:["Basic templates for every category","The card only: share it with your guests","No envelope opening, RSVP, map, calendar or guest wishes","No music, intros or video"]},
+ {k:"silver",n:"Silver",price:3500,edits:0,desc:"Basic templates with RSVP and guest features",feat:["Basic templates for every category","Wax-seal envelope opening and countdown","RSVP, Google Maps and calendar","Text wishes and stickers from guests","No music, intros or video"]},
  {k:"gold",n:"Gold",price:7500,edits:3,desc:"Premium templates with limited edits",feat:["Everything in Silver","Gold templates, including character greetings and premium wedding designs","Music library, cinematic intros and your own song","Host video message","Guest voice notes and GIFs","Up to 3 edits after sending"]},
  {k:"platinum",n:"Platinum",price:10000,edits:Infinity,desc:"Unlimited edits and story cards",feat:["Everything in Gold","Story cards: full-screen envelope, painted scene, scratch-to-reveal date and every function","Unlimited edits after sending"]}];
 var PLAN={},PRANK={};PLANS.forEach(function(p,i){PLAN[p.k]=p;PRANK[p.k]=i});
+function isBasic(k){return k in PRANK&&PRANK[k]<=PRANK.silver}
 function planPrice(p,guests){if(p.price==null)return null;if(!p.price)return 0;return p.price*Math.max(1,Math.ceil((+guests||0)/50))}
 function rs_(n){return "Rs "+num(n)}
 function renderPlans(){var el=$("#plans");if(!el)return;el.textContent="";PLANS.forEach(function(p){var c=h("div","plan-card"+(p.k==="gold"?" hl":""));if(p.k==="gold")c.appendChild(h("span","tag","Most popular"));
@@ -1481,7 +1488,7 @@ function renderPlans(){var el=$("#plans");if(!el)return;el.textContent="";PLANS.
  var pr=h("div","plan-price",!p.price?"Free":(p.k==="gold"?"From ":"")+rs_(p.price));pr.appendChild(h("small",null,!p.price?"No card needed":"per 50 invitation links"));c.appendChild(pr);
  var n=TEMPLATES.filter(function(t){return PRANK[t.tier]<=PRANK[p.k]}).length;var ul=h("ul");p.feat.concat([n+" templates to choose from"]).forEach(function(x){ul.appendChild(h("li",null,x))});c.appendChild(ul);
  var b=h("a","btn"+(p.k==="gold"?"":" ghost"),"Choose "+p.n);b.href="#studio";b.addEventListener("click",function(){draft.plan=p.k;var t=TPL[draft.tpl];if(PRANK[t.tier]>PRANK[p.k]){var first=TEMPLATES.filter(function(x){return x.tier===p.k||PRANK[x.tier]<=PRANK[p.k]})[0];if(first){useTemplate(first.id);draft.plan=p.k}}lsSet(DKEY,draft);fillStudio();renderPreview()});c.appendChild(b);el.appendChild(c)})}
-function syncPlan(){var el=$("#planEst");if(!el)return;var pl=PLAN[draft.plan]||PLAN.silver;var basic=pl.k==="silver";
+function syncPlan(){var el=$("#planEst");if(!el)return;var pl=PLAN[draft.plan]||PLAN.free;var basic=isBasic(pl.k);
  ["#fMusic","#fIntro","#musicPrev","#xpPrev"].forEach(function(q){var x=$(q);if(x)x.disabled=basic&&q!=="#xpPrev"});if(basic){if(draft.music!=="none"||draft.intro!=="none"){draft.music="none";draft.intro="none";lsSet(DKEY,draft);if(Music.playing)Music.stop()}$("#fMusic").value="none";$("#fIntro").value="none";$("#songPick").hidden=true}
  $("#silverNote").hidden=!basic;$("#vidFields").hidden=basic;if(basic&&vidFile)$("#vidClear").click();var t=TPL[draft.tpl]||TEMPLATES[0];var r=$("#plan-"+pl.k);if(r)r.checked=true;el.className="plan-est";
  if(PRANK[t.tier]>PRANK[pl.k]){el.classList.add("warn");el.textContent=t.name+" is a "+PLAN[t.tier].n+" template. Choose "+PLAN[t.tier].n+(t.tier==="gold"?" or Platinum":"")+", or pick another template.";return}
@@ -2261,7 +2268,7 @@ function buildStudio(){var sel=$("#fTpl");MAJORS.forEach(function(c){var og=docu
  $("#songClear").addEventListener("click",function(){songFile=null;if(songUrl)URL.revokeObjectURL(songUrl);songUrl="";$("#songName").textContent=SONG_HINT;$("#songClear").hidden=true;if(Music.id==="own")Music.stop()});
  $("#fSongLink").addEventListener("input",function(e){draft.songLink=e.target.value;lsSet(DKEY,draft)});
  $("#fImpact").addEventListener("change",function(e){draft.impact=e.target.checked;onDraft()});
- document.querySelectorAll("input[name=plan]").forEach(function(rd){rd.addEventListener("change",function(){var was=draft.plan;draft.plan=rd.value;if(was==="silver"&&rd.value!=="silver"){var t=TPL[draft.tpl];draft.music=tMusic(t);draft.intro=tIntro(t);$("#fMusic").value=draft.music;$("#fIntro").value=draft.intro}lsSet(DKEY,draft);syncPlan()})});
+ document.querySelectorAll("input[name=plan]").forEach(function(rd){rd.addEventListener("change",function(){var was=draft.plan;draft.plan=rd.value;if(isBasic(was)&&!isBasic(rd.value)){var t=TPL[draft.tpl];draft.music=tMusic(t);draft.intro=tIntro(t);$("#fMusic").value=draft.music;$("#fIntro").value=draft.intro}lsSet(DKEY,draft);syncPlan()})});
  $("#fIntro").addEventListener("change",function(e){draft.intro=e.target.value;lsSet(DKEY,draft)});
  $("#musicPrev").addEventListener("click",function(){if(Music.playing)Music.stop();else{if(draft.music==="none"){toast("Choose a soundtrack first");return}if(draft.music==="own"&&!songUrl){toast("Choose a song file first");return}startInvMusic(draftInv())}});
  $("#xpPrev").addEventListener("click",function(){openExperience(draftInv(),null)});
@@ -2294,7 +2301,7 @@ async function publish(e){e.preventDefault();var err=$("#studioErr");err.textCon
  if(!draft.title.trim()){err.textContent="Add an event name so guests know what they're invited to.";$("#fTitle").focus();return}
  if(!parseDate(draft.date)){err.textContent="Pick the event date.";$("#fDate").focus();return}
  var pl0=PLAN[draft.plan]?draft.plan:"silver",tt0=TPL[draft.tpl];if(PRANK[tt0.tier]>PRANK[pl0]){err.textContent=tt0.name+" is a "+PLAN[tt0.tier].n+" template. Choose "+PLAN[tt0.tier].n+" in Plan, or pick another template.";return}
- if(pl0==="silver"){draft.music="none";draft.intro="none"}
+ if(isBasic(pl0)){draft.music="none";draft.intro="none"}
  var t=TPL[draft.tpl];var id=rid();
  var inv={plan:PLAN[draft.plan]?draft.plan:"silver",edits:0,tpl:t.id,cat:t.cat,lang:draft.lang,eyebrow:draft.eyebrow.trim(),title:draft.title.trim(),host:draft.host.trim(),date:draft.date,time:draft.time||"",venue:draft.venue.trim(),msg:draft.msg.trim(),honoree:(draft.honoree||"").trim().slice(0,30),pal:draft.pal.slice(0,3),palOn:draft.palOn!==false,guests:Math.min(5000,Math.max(1,+draft.guests||1)),music:draft.music||"none",intro:draft.intro||"none",video:"",createdBy:S.me,createdAt:Date.now()};
  inv.songLink=safeLink(draft.songLink);inv.impact=draft.impact!==false;
@@ -2303,7 +2310,7 @@ async function publish(e){e.preventDefault();var err=$("#studioErr");err.textCon
  if(t.cat==="kitty"){inv.kitty={amount:Math.max(0,+draft.amount||0),members:parseMembers(draft.members),next:""}}
  var btn=$("#publishBtn");btn.disabled=true;var vidSkipped=false,songSkipped=false;
  try{
-  if(vidFile&&inv.plan!=="silver"){if(ASSETS){btn.textContent="Uploading video…";var up=await ASSETS.upload(vidFile);inv.video=up.id}else vidSkipped=true}
+  if(vidFile&&!isBasic(inv.plan)){if(ASSETS){btn.textContent="Uploading video…";var up=await ASSETS.upload(vidFile);inv.video=up.id}else vidSkipped=true}
   if(inv.music==="own"){if(songFile&&ASSETS){btn.textContent="Uploading song…";inv.songFile=await uploadMedia(songFile,songFile.name)}else{inv.music=tMusic(t);songSkipped=!!songFile||!ASSETS}}
   btn.textContent="Publishing…";pending[id]=true;await saveInvite(id,inv);
   draft=blankDraft(draft.tpl);lsSet(DKEY,draft);fillStudio();renderPreview();$("#vidClear").click();$("#songClear").click();
@@ -2336,8 +2343,9 @@ function showInvite(id,fresh){
   $("#invH").textContent=inv.title;$("#invLabel").textContent=(CATN[inv.cat]||"Event")+" invitation"+(inv.host?" · from "+inv.host:"");
   var unseen=inv.demo||!lsGet("cardaura.seen."+id,false);main.classList.toggle("story-mode",!!t.story);
   if(t.story){storyLang=inv.lang==="ur"?"ur":"en";storyPend=unseen;renderStory(inv,id)}else{$("#invStory").textContent="";renderWhen(inv);renderWhere(inv)}
-  renderVideo(inv);renderSong(inv);$("#rsvpForm").hidden=!!inv.demo;$("#mediaBtns").hidden=!ASSETS||inv.plan==="silver";$("#rVidWrap").hidden=!ASSETS||inv.plan==="silver";$("#invShare").hidden=!!inv.demo;var dn=$("#demoNote");dn.hidden=!inv.demo;dn.textContent="";
+  renderVideo(inv);renderSong(inv);$("#rsvpForm").hidden=!!inv.demo;$("#mediaBtns").hidden=!ASSETS||isBasic(inv.plan);$("#rVidWrap").hidden=!ASSETS||isBasic(inv.plan);main.classList.toggle("free-plan",inv.plan==="free");$("#invShare").hidden=!!inv.demo;var dn=$("#demoNote");dn.hidden=!inv.demo;dn.textContent="";
   if(inv.demo){dn.appendChild(h("h3",null,"Like this invitation?"));dn.appendChild(h("p","hint","This is a sample with made-up names. Make your own with your families, functions and venues, then share one link on WhatsApp."));var ub=h("a","btn","Use this template");ub.href="#studio";ub.addEventListener("click",function(){useTemplate(t.id)});dn.appendChild(ub)}
+  if(unseen&&inv.plan==="free"){if(!inv.demo)lsSet("cardaura.seen."+id,true);unseen=false}
   if(unseen){if(!inv.demo)lsSet("cardaura.seen."+id,true);setTimeout(function(){if(curInv===id&&lastView==="invite")openExperience(inv,function(){afterOpen(inv,id)})},250)}}
  renderInvCard(inv,id,false);
  $("#invCode").textContent=id;renderEdit(inv,id);
