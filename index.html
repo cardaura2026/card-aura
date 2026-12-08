@@ -2359,7 +2359,7 @@ function showInvite(id,fresh){
  $("#invCode").textContent=id;renderEdit(inv,id);
  $("#copyField").value="You're invited: "+inv.title+"\n"+fmtDate(inv.date,"en")+(inv.time?" at "+fmtTime(inv.time,"en"):"")+(inv.venue?"\n"+inv.venue:"")+"\n\nOpen your invitation on Card Aura with code "+id+". Tap the wax seal, turn your sound on, and RSVP with your mood.";
  var rs=rsvpsFor(id);
- var st=$("#invStats");st.textContent="";st.appendChild(h("h3",null,"Guest list"));
+ var st=$("#invStats");st.textContent="";st.hidden=!!inv.demo;st.appendChild(h("h3",null,"Guest list"));
  var yes=rs.filter(function(r){return r.status==="yes"}),maybe=rs.filter(function(r){return r.status==="maybe"}),no=rs.filter(function(r){return r.status==="no"});
  var heads=yes.reduce(function(a,r){return a+(+r.heads||1)},0);
  var g=h("div","stats");[[heads,"people coming"],[maybe.length,"maybe"],[no.length,"can't come"]].forEach(function(x){var d=h("div","stat");d.appendChild(h("b",null,num(x[0])));d.appendChild(h("span",null,x[1]));g.appendChild(d)});st.appendChild(g);
