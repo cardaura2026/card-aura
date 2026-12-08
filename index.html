@@ -2313,7 +2313,7 @@ function showInvite(id,fresh){
  if(notes.length){var wl=h("div","wall");notes.slice().reverse().forEach(function(r){var n=h("div","note");n.style.setProperty("--c",(MOOD[r.mood]||MOODS[0]).c);if(r.note)n.appendChild(h("p",null,r.note));wishMedia(r,n);if(validAsset(r.video)){var v=h("video","vid");v.controls=true;v.preload="metadata";v.playsInline=true;v.src="/_blob/"+r.video;n.appendChild(v)}n.appendChild(h("small",null,"— "+(r.name||"Guest")));wl.appendChild(n)});w.appendChild(wl)}
  else w.appendChild(h("p","empty",t.story?"Duas and wishes from guests will appear here.":"Wishes, voice notes, GIFs and stickers from guests will appear here."));
  if(t.story&&(t.cat==="wedding"||t.cat==="engagement")){var du=h("div","st-dua");var a1=h("p",null,NIKAH_DUA);a1.lang="ar";a1.dir="rtl";du.appendChild(a1);du.appendChild(h("p",null,"May Allah bless you both, shower His blessings upon you, and unite you in goodness."));w.appendChild(du)}
- var e=ecoFor(inv,id);var ec=$("#invEco");ec.textContent="";ec.hidden=inv.impact===false;ec.appendChild(h("h3",null,"Impact ledger"));var eg=h("div","eco-grid");
+ var e=ecoFor(inv,id);var ec=$("#invEco");ec.textContent="";ec.hidden=inv.impact===false||!!inv.demo;ec.appendChild(h("h3",null,"Impact ledger"));var eg=h("div","eco-grid");
  [[num(e.cards),"printed cards replaced"],[kg(e.paper),"paper saved"],[num(e.a4),"A4 sheets saved"]].forEach(function(x){var d=h("div","stat");d.appendChild(h("b",null,x[0]));d.appendChild(h("span",null,x[1]));eg.appendChild(d)});ec.appendChild(eg);
  ec.appendChild(h("p","hint","Estimate: about "+ECO.paper+" g of paper per printed card with envelope."));
  renderKitty(inv,id)}
