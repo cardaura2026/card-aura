@@ -873,6 +873,17 @@ section.homev{padding-top:0}
 a.chip{text-decoration:none;display:inline-block}
 .demo-pick{display:grid;gap:10px;justify-items:center;text-align:center;margin:0 auto 26px;max-width:760px}
 .demo-pick .chips{justify-content:center}
+/* demo love story */
+.st-love{display:grid;gap:26px;width:100%;margin-top:4px}
+.st-ch{display:grid;gap:10px;text-align:center;justify-items:center;opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s ease}
+.st-ch.in{opacity:1;transform:none}
+.st-ch figure{margin:0;width:100%;border-radius:10px;overflow:hidden;border:6px solid #fff;box-shadow:0 10px 26px -12px rgba(60,20,25,.45);background:#efe6d4;transform:rotate(var(--tilt,0deg))}
+.st-ch svg{display:block;width:100%;height:auto}
+.st-ch small{font:600 .66rem/1 'Montserrat',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--saccent)}
+.st-ch h4{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:500;color:var(--sdeep);margin:0}
+.st-ch p{font-family:'Cormorant Garamond',serif;font-size:1.12rem;line-height:1.5;color:#4b564e;max-width:34ch;margin:0}
+.story.ur .st-ch p{font-family:'Noto Nastaliq Urdu',serif;font-size:1rem;line-height:2.1}
+@media (prefers-reduced-motion: reduce){.st-ch{opacity:1;transform:none}}
 .nav-dd svg{width:9px;height:9px;transition:transform .2s}
 .nav-dd[aria-expanded="true"] svg{transform:rotate(180deg)}
 .mega{position:absolute;left:0;right:0;top:100%;background:#FAF7F0;border-bottom:1px solid var(--gold);box-shadow:0 30px 50px -30px rgba(0,0,0,.35);max-height:calc(100svh - 90px);overflow:auto}
@@ -1653,6 +1664,52 @@ function storyVars(el,t){var v=t.sv||{};el.style.setProperty("--sink",v.ink||"#f
 var storyLang="en",storyPend=false;
 function storyFns(inv){var list=(inv.fns||[]).filter(function(f){return f&&f.n&&parseDate(f.d)});if(!list.length)list=[{n:inv.eyebrow||(TPL[inv.tpl]||TEMPLATES[0]).s.eyebrow||inv.title,d:inv.date,t:inv.time,v:inv.venue}];return list.slice(0,4)}
 function fnCal(inv,f){return gcalUrl({tpl:inv.tpl,title:f.n+" · "+inv.title,date:f.d,time:f.t,venue:f.v,msg:inv.msg,host:inv.host})}
+/* demo love story: illustrated chapters (school, college, proposal, wedding) */
+function loveFig(x,y,o){o=o||{};var sk=o.skin||"#c98d6a",hair=o.hair||"#2b1a14",top=o.top||"#3d5a80",low=o.low||top,g="";
+ if(o.girl){g+='<path d="M'+(x-11)+' '+(y-44)+'q11-14 22 0v30h-22z" fill="'+hair+'"/>'}
+ g+='<rect x="'+(x-7)+'" y="'+(y-14)+'" width="5" height="16" rx="2" fill="'+low+'"/><rect x="'+(x+2)+'" y="'+(y-14)+'" width="5" height="16" rx="2" fill="'+low+'"/>';
+ g+='<path d="M'+(x-11)+' '+(y-12)+'l3-26h16l3 26z" fill="'+top+'"/>';
+ if(o.dupatta)g+='<path d="M'+(x-10)+' '+(y-37)+'q10 8 20 0l2 10q-12 7-24 0z" fill="'+o.dupatta+'" opacity=".9"/>';
+ g+='<circle cx="'+x+'" cy="'+(y-47)+'" r="9" fill="'+sk+'"/>';
+ g+=o.girl?'<path d="M'+(x-9)+' '+(y-49)+'q9-12 18 0q-9-5-18 0z" fill="'+hair+'"/>':'<path d="M'+(x-9)+' '+(y-50)+'q9-10 18 0v-3q-9-7-18 0z" fill="'+hair+'"/>';
+ if(o.bag)g+='<rect x="'+(x+(o.girl?-15:9))+'" y="'+(y-34)+'" width="7" height="13" rx="2" fill="'+o.bag+'"/>';
+ if(o.cap)g+='<path d="M'+(x-13)+' '+(y-57)+'l13-6 13 6-13 6z" fill="#1d1d24"/><path d="M'+(x+10)+' '+(y-56)+'v8" stroke="#e9c46a" stroke-width="1.5"/>';
+ return g}
+function loveScene(k){var s='<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+({school:"Two classmates outside their school",college:"Graduation day on campus",ask:"A proposal under the moon",wed:"The couple on their wedding stage"})[k]+'">';
+ if(k==="school"){s+='<defs><linearGradient id="lsA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f2"/><stop offset="1" stop-color="#eef7f2"/></linearGradient></defs><rect width="320" height="200" fill="url(#lsA)"/><circle cx="268" cy="38" r="16" fill="#ffd56b"/><g fill="#fff" opacity=".9"><ellipse cx="70" cy="34" rx="24" ry="8"/><ellipse cx="88" cy="28" rx="14" ry="8"/></g>'
+  +'<rect x="40" y="70" width="170" height="92" fill="#e9b872"/><path d="M30 72l95-34 95 34z" fill="#a4473a"/><rect x="104" y="114" width="42" height="48" fill="#7a4a2a"/><rect x="58" y="90" width="26" height="20" fill="#cfe8f5" stroke="#fff" stroke-width="2"/><rect x="166" y="90" width="26" height="20" fill="#cfe8f5" stroke="#fff" stroke-width="2"/><rect x="88" y="78" width="74" height="12" rx="2" fill="#fff8e6"/><text x="125" y="87.5" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="7.5" font-weight="700" fill="#7a4a2a" letter-spacing="1.5">CITY SCHOOL</text>'
+  +'<path d="M125 38v-22" stroke="#555" stroke-width="1.5"/><path d="M125 16h18v11h-18z" fill="#01411c"/><circle cx="133" cy="21.5" r="3" fill="#fff"/><rect x="0" y="160" width="320" height="40" fill="#8cc084"/><path d="M0 172h320" stroke="#7bb173" stroke-width="2"/>'
+  +'<rect x="256" y="96" width="8" height="66" fill="#7a5233"/><circle cx="260" cy="88" r="30" fill="#5e9e5a"/><circle cx="244" cy="100" r="18" fill="#6fae63"/>'
+  +loveFig(218,172,{top:"#f3f3f3",low:"#2e4a7a",bag:"#c0392b",hair:"#1f140f"})+loveFig(240,172,{girl:1,top:"#f3f3f3",low:"#f3f3f3",dupatta:"#2e4a7a",bag:"#e08e2b",hair:"#2a1712",sk:"#d39b78"})
+  +'<path d="M229 106c-3-5-10-2-7 3l7 7 7-7c3-5-4-8-7-3z" fill="#e74c6b"/>'}
+ else if(k==="college"){s+='<rect width="320" height="200" fill="#f7e7d0"/><rect x="0" y="40" width="320" height="120" fill="#e3c9a5"/>'
+  +'<g fill="#c99b6b">'+[30,90,150,210,270].map(function(x){return '<path d="M'+x+' 160v-70a20 20 0 0140 0v70h-6v-68a14 14 0 00-28 0v68z"/>'}).join("")+'</g><rect x="0" y="34" width="320" height="10" fill="#b5835a"/>'
+  +'<rect x="0" y="158" width="320" height="42" fill="#9db979"/>'
+  +'<g transform="rotate(-18 70 40)"><path d="M56 40l14-6 14 6-14 6z" fill="#1d1d24"/></g><g transform="rotate(14 250 28)"><path d="M236 28l14-6 14 6-14 6z" fill="#1d1d24"/></g><g fill="#e9c46a">'+[[110,30],[200,22],[150,14],[40,70],[285,64]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.2"/>'}).join("")+'</g>'
+  +loveFig(146,178,{top:"#1d1d24",low:"#1d1d24",cap:1,hair:"#1f140f"})+loveFig(172,178,{girl:1,top:"#1d1d24",low:"#1d1d24",cap:1,hair:"#2a1712",sk:"#d39b78"})
+  +'<rect x="132" y="146" width="12" height="4" rx="1" fill="#f5efe3" stroke="#a33" stroke-width=".8"/><rect x="180" y="146" width="12" height="4" rx="1" fill="#f5efe3" stroke="#a33" stroke-width=".8"/>'}
+ else if(k==="ask"){s+='<defs><linearGradient id="lsN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14183a"/><stop offset="1" stop-color="#3b2d5e"/></linearGradient></defs><rect width="320" height="200" fill="url(#lsN)"/><circle cx="252" cy="44" r="20" fill="#f6edc8"/><circle cx="260" cy="38" r="18" fill="#1d2048"/>'
+  +'<g fill="#fff">'+[[30,30],[70,58],[120,22],[170,46],[205,18],[300,90],[20,96],[140,70]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.3"/>'}).join("")+'</g>'
+  +'<path d="M0 66q160 40 320 0" fill="none" stroke="#6b5a3c" stroke-width="1"/><g fill="#ffd979">'+[20,52,84,116,148,180,212,244,276,308].map(function(x){var y=66+40*(1-Math.pow((x-160)/160,2))*.5;return '<circle cx="'+x+'" cy="'+(y+4).toFixed(1)+'" r="3"/>'}).join("")+'</g>'
+  +'<rect x="0" y="160" width="320" height="40" fill="#2a3a2e"/><ellipse cx="160" cy="166" rx="80" ry="8" fill="#3a5040"/>'
+  +loveFig(178,170,{girl:1,top:"#c2456b",low:"#c2456b",dupatta:"#f6c7d3",hair:"#2a1712",sk:"#d39b78"})
+  +'<g><circle cx="140" cy="132" r="9" fill="#c98d6a"/><path d="M131 130q9-10 18 0v-3q-9-7-18 0z" fill="#1f140f"/><path d="M130 142h18l4 20h-22z" fill="#f5efe3"/><path d="M130 162h22v8h-30z" fill="#e7dfcf"/><path d="M148 148l12 2" stroke="#f5efe3" stroke-width="5" stroke-linecap="round"/><rect x="158" y="145" width="9" height="7" rx="1.5" fill="#9a1c2c"/><circle cx="162.5" cy="144" r="2.6" fill="none" stroke="#e9c46a" stroke-width="1.6"/></g>'
+  +'<g fill="#ff8fab"><path d="M200 96c-2-4-8-2-6 2l6 6 6-6c2-4-4-6-6-2z"/><path d="M118 88c-1.5-3-6-1.5-4.5 1.5l4.5 4.5 4.5-4.5c1.5-3-3-4.5-4.5-1.5z" opacity=".8"/></g>'}
+ else{s+='<rect width="320" height="200" fill="#5a1828"/><path d="M60 170V70a100 70 0 01200 0v100z" fill="#7a2338"/><path d="M60 70a100 70 0 01200 0" fill="none" stroke="#e9c46a" stroke-width="4"/>'
+  +[70,90,110,130,150,170,190,210,230,250].map(function(x,i){var len=34+((i*37)%28);var g='';for(var y=12;y<len;y+=7)g+='<circle cx="'+x+'" cy="'+y+'" r="3.4" fill="'+(y%14?"#f59e0b":"#ffd166")+'"/>';return g}).join("")
+  +'<rect x="40" y="150" width="240" height="22" rx="3" fill="#e9c46a"/><rect x="0" y="172" width="320" height="28" fill="#3d0f1c"/><rect x="112" y="128" width="96" height="24" rx="6" fill="#f6e7c8"/>'
+  +loveFig(146,152,{top:"#f2e3c0",low:"#f2e3c0",hair:"#1f140f"})+'<path d="M135 98h22l-2-7q-9-6-18 0z" fill="#b8263f"/><path d="M137 112q9 10 18 0" fill="none" stroke="#f9a8b8" stroke-width="3" stroke-dasharray="2 2"/>'
+  +loveFig(176,152,{girl:1,top:"#b3122e",low:"#b3122e",dupatta:"#d23a4e",hair:"#2a1712",sk:"#d39b78"})+'<path d="M166 132l-6 20h32l-6-20z" fill="#b3122e"/><circle cx="176" cy="101" r="1.6" fill="#e9c46a"/>'
+  +'<g fill="#ffd166" opacity=".9">'+[[40,40],[290,52],[26,120],[300,130],[110,24],[214,30]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.5"/>'}).join("")+'</g>'}
+ return s+'</svg>'}
+var LOVE={en:{title:"Our story",ch:[["2009","Where it began"],["2016","Growing up together"],["2024","The question"],["Now","Forever begins"]]},ur:{title:"ہماری کہانی",ch:[["2009","جہاں سے شروع ہوا"],["2016","ساتھ ساتھ بڑے ہوئے"],["2024","وہ سوال"],["اب","ہمیشہ کا ساتھ"]]}};
+function loveText(inv,lang,cat){var a=(inv.p1||"").split(" ")[0]||"She",b=(inv.p2||"").split(" ")[0]||"He";
+ if(lang==="ur")return["اسکول کے پہلے دن "+a+" اور "+b+" ایک ہی بینچ پر بیٹھے۔ ایک ٹفن بانٹا، اور دوستی ہو گئی۔","کالج، امتحان اور لمبی باتیں۔ دوستی کب محبت بن گئی، پتا ہی نہ چلا۔","چاند کی روشنی میں ایک انگوٹھی اور ایک سوال۔ جواب تھا: ہاں!",cat==="anniversary"?"دس سال بعد بھی وہی ہنسی، وہی ساتھ۔ آئیے ہمارے ساتھ خوشی منائیں۔":"اب دونوں خاندان ایک ہو رہے ہیں۔ آپ کی دعاؤں کے ساتھ۔"];
+ return[a+" and "+b+" were seated on the same bench on the first day of school. One shared lunchbox later, they were best friends.","College, exams and endless conversations. Somewhere along the way, friendship quietly turned into love.","Under a crescent moon and a string of fairy lights, one ring and one question. The answer was yes.",cat==="anniversary"?"Ten years on, the same laughter and the same hand to hold. Come celebrate with us.":cat==="engagement"?"Now the families meet to bless the promise. Join us as we make it official.":"Now two families become one. We would love you there as we begin forever."]}
+function loveStory(inv,cat){var L2=LOVE[storyLang]||LOVE.en,tx=loveText(inv,storyLang,cat),keys=["school","college","ask","wed"],tilt=["-1.5deg","1.2deg","-1deg","1.4deg"];
+ var w=h("div","st-love");keys.forEach(function(k,i){var c=h("div","st-ch");var f=document.createElement("figure");f.style.setProperty("--tilt",tilt[i]);f.innerHTML=loveScene(k);c.appendChild(f);c.appendChild(h("small",null,L2.ch[i][0]));c.appendChild(h("h4",null,L2.ch[i][1]));c.appendChild(h("p",null,tx[i]));w.appendChild(c)});
+ if("IntersectionObserver" in window&&!REDUCE){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.2});w.querySelectorAll(".st-ch").forEach(function(c){io.observe(c)})}else w.querySelectorAll(".st-ch").forEach(function(c){c.classList.add("in")});
+ return w}
 function renderStory(inv,id){var t=TPL[inv.tpl]||TEMPLATES[0];var box=$("#invStory");box.textContent="";var sl=SL[storyLang];var st=h("div","story");storyVars(st,t);if(storyLang==="ur"){st.dir="rtl";st.lang="ur";st.classList.add("ur")}
  var hero=h("div","st-hero");hero.innerHTML=sceneSVG(t.story);var cv=h("canvas");cv.setAttribute("aria-hidden","true");hero.appendChild(cv);
  var lg=h("div","st-lang");[["en","English"],["ur","اردو"]].forEach(function(x){var b=h("button",storyLang===x[0]?"on":"",x[1]);b.type="button";b.setAttribute("aria-pressed",String(storyLang===x[0]));b.addEventListener("click",function(){if(storyLang===x[0])return;storyLang=x[0];renderStory(inv,id);var s=$("#invStory .story");if(s)s.classList.add("play","done")});lg.appendChild(b)});hero.appendChild(lg);
@@ -1669,6 +1726,7 @@ function renderStory(inv,id){var t=TPL[inv.tpl]||TEMPLATES[0];var box=$("#invSto
  if(!p1&&!p2)pp.appendChild(h("h2","st-person",inv.title));
  if(inv.host)pp.appendChild(h("p","st-par",(L[storyLang]||L.en).hostedBy+" "+inv.host));
  pp.appendChild(h("span","st-div"));
+ if(inv.demo&&cat!=="other"){pp.appendChild(h("h3","st-h",(LOVE[storyLang]||LOVE.en).title));pp.appendChild(loveStory(inv,cat));pp.appendChild(h("span","st-div"))}
  pp.appendChild(h("h3","st-h",sl.save));
  if(inv.scratch!==false&&!REDUCE){pp.appendChild(scratchEl(inv,id,sl));pp.appendChild(h("p","st-hint",sl.scratch))}else pp.appendChild(dateBlock(inv,"scr-plain"));
  pp.appendChild(h("h3","st-h",sl.count));var cd=h("div","count st-count");cd.id="countdown";sl.units.forEach(function(u){var d=h("div");d.appendChild(h("b",null,"0"));d.appendChild(h("span",null,u));cd.appendChild(d)});pp.appendChild(cd);
