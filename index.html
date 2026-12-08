@@ -1727,7 +1727,6 @@ function renderStory(inv,id){var t=TPL[inv.tpl]||TEMPLATES[0];var box=$("#invSto
  if(!p1&&!p2)pp.appendChild(h("h2","st-person",inv.title));
  if(inv.host)pp.appendChild(h("p","st-par",(L[storyLang]||L.en).hostedBy+" "+inv.host));
  pp.appendChild(h("span","st-div"));
- if(inv.demo&&cat!=="other"){pp.appendChild(h("h3","st-h",(LOVE[storyLang]||LOVE.en).title));pp.appendChild(loveStory(inv,cat));pp.appendChild(h("span","st-div"))}
  pp.appendChild(h("h3","st-h",sl.save));
  if(inv.scratch!==false&&!REDUCE){pp.appendChild(scratchEl(inv,id,sl));pp.appendChild(h("p","st-hint",sl.scratch))}else pp.appendChild(dateBlock(inv,"scr-plain"));
  pp.appendChild(h("h3","st-h",sl.count));var cd=h("div","count st-count");cd.id="countdown";sl.units.forEach(function(u){var d=h("div");d.appendChild(h("b",null,"0"));d.appendChild(h("span",null,u));cd.appendChild(d)});pp.appendChild(cd);
@@ -1737,7 +1736,9 @@ function renderStory(inv,id){var t=TPL[inv.tpl]||TEMPLATES[0];var box=$("#invSto
   [[sl.date,fmtDate(f.d,storyLang)],[sl.time,fmtTime(f.t,storyLang)],[sl.venue,f.v]].forEach(function(x){if(!x[1])return;var k=h("div","st-kv");k.appendChild(h("small",null,x[0]));k.appendChild(h("span",null,x[1]));kv.appendChild(k)});ev.appendChild(kv);
   if(f.v&&i===0){var mc=h("div","mapcard");mc.appendChild(h("div","streets"));mc.appendChild(h("span","ripple"));mc.appendChild(h("span","pin"));mc.appendChild(h("div","addr",f.v));ev.appendChild(mc)}
   var br=h("div","btn-row");if(f.v)br.appendChild(linkBtn(sl.dir,mapsUrl(f.v,true),"btn small",'<path d="M12 21s-7-6.2-7-11a7 7 0 1114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'));br.appendChild(linkBtn(sl.cal,fnCal(inv,f),"btn ghost small",'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'));ev.appendChild(br);tl.appendChild(ev)});
- pp.appendChild(tl);st.appendChild(pp);box.appendChild(st);
+ pp.appendChild(tl);
+ if(inv.demo&&cat!=="other"){pp.appendChild(h("span","st-div"));pp.appendChild(h("h3","st-h",(LOVE[storyLang]||LOVE.en).title));pp.appendChild(loveStory(inv,cat))}
+ st.appendChild(pp);box.appendChild(st);
  FX.attach(cv,t.fx);tickCount(inv,true);clearInterval(countT);countT=setInterval(function(){if(lastView!=="invite"){clearInterval(countT);return}tickCount(inv,false)},1000);
  if(!storyPend)requestAnimationFrame(function(){st.classList.add("play")})}
 function playStory(){storyPend=false;var s=$("#invStory .story");if(s){s.classList.remove("play");void s.offsetWidth;s.classList.add("play")}}
