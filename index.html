@@ -933,7 +933,7 @@ footer.foot .wrap>span:has(.logo-foot){display:flex;align-items:center;gap:16px}
       <a href="#pricing" data-nav="pricing">Pricing</a>
       <a href="#admin" data-nav="admin" id="navAdmin" hidden>Admin</a>
       <a href="#account" data-nav="account" id="navAcct">Sign in</a>
-      <a href="#studio" data-nav="studio" class="cta">Create invite</a>
+      <a href="#studio" data-nav="studio" class="cta" id="navCreate">Create invite</a>
     </nav>
   </div>
   <div class="mega" id="tplMenu" hidden><div class="wrap mega-in"><div class="mega-cats" id="megaCats"></div><div class="mega-subs" id="megaSubs"></div></div></div>
@@ -2205,7 +2205,8 @@ async function loadStats(){if(!SB)return;try{var res=await SB.rpc("public_stats"
 async function setUser(u){var was=AUTH.user&&AUTH.user.id;AUTH.user=u||null;S.me=u?u.id:LOCAL_ME;
  if((u&&u.id)!==was){AUTH.admin=false;if(was){Object.keys(S.invites).forEach(function(id){if(S.invites[id].createdBy===was){delete S.invites[id];delete loadState[id];setRsvpsFor(id,[])}})}
   if(u){try{var a=await SB.rpc("is_admin");AUTH.admin=!a.error&&a.data===true}catch(e){}mineAt=0;loadMine(true)}}
- syncAuthUi();changed()}
+ syncAuthUi();changed();studioGate()}
+function studioGate(){if(lastView!=="studio"||!SB||!AUTH.ready||AUTH.user)return false;afterAuth="studio";location.replace("#account");setTimeout(function(){$("#acctWhy").textContent="Sign in or create a free account to create an invitation."},0);return true}
 function saveInvite(id,data){if(SB){if(!AUTH.user){var x=new Error("Sign in first");x.code="signin";return Promise.reject(x)}
   return SB.from("invitations").insert({id:id,plan:data.plan,data:data}).then(function(res){if(res.error)throw sbFail(res.error);S.invites[id]=Object.assign({},data,{createdBy:AUTH.user.id});loadState[id]="ok";S.stats=null;loadStats();changed()})}
  if(DB)return DB.doc("invites/"+id).set(data);S.invites[id]=data;localSave();changed();return Promise.resolve()}
@@ -2221,6 +2222,7 @@ async function initStore(){
  if(SB){S.mode="db";S.invites={};S.rsvps=[];S.loaded=true;S.err="";syncAuthUi();changed();
   SB.auth.onAuthStateChange(function(ev,session){setTimeout(function(){setUser(session&&session.user)},0)});
   try{var gs=await SB.auth.getSession();await setUser(gs.data&&gs.data.session&&gs.data.session.user)}catch(e){}
+  AUTH.ready=true;studioGate();
   loadStats();setInterval(function(){if(lastView==="invite"&&curInv&&!document.hidden)loadInvite(curInv,true)},20000);return}
  if(!(window.claude&&typeof window.claude.use==="function"))return;
  var got=[null,null,null,null];
@@ -2236,7 +2238,7 @@ async function initStore(){
  db.collection("rsvps").onSnapshot(function(s){S.rsvps=s.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x});mark(2);changed()},fail);
 }
 function fileSaver(){return{save:function(o){return new Promise(function(res,rej){try{var b=new Blob([o.data],{type:"text/calendar"});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=o.filename||"event.ics";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1000);res()}catch(e){rej(e)}})}}}
-function syncAuthUi(){var u=AUTH.user;var n=$("#navAcct");if(n){n.textContent=u?"Account":"Sign in";n.hidden=!SB}
+function syncAuthUi(){var u=AUTH.user;var n=$("#navAcct");if(n){n.textContent=u?"Account":"Sign in";n.hidden=!SB}var nc=$("#navCreate");if(nc)nc.hidden=!!SB&&!u;
  var na=$("#navAdmin");if(na)na.hidden=!AUTH.admin;var al=$("#acctAdminLink");if(al)al.hidden=!AUTH.admin;if(!AUTH.admin){ADM.at=0;ADM.inv=[];ADM.rsvps=[];ADM.users=[]}
  var o=$("#acctOut"),i=$("#acctIn");if(!o)return;o.hidden=!!u;i.hidden=!u;if(u){$("#acctWho").textContent=u.email||"";$("#acctAdmin").hidden=!AUTH.admin}
  var ch=$("#evAll")&&$("#evAll").parentNode;if(ch)ch.hidden=S.mode==="db"&&!AUTH.admin}
@@ -2556,6 +2558,7 @@ function route(){var raw=location.hash.slice(1);var hsh="";try{hsh=decodeURIComp
  if(view!=="invite")curInv=null;
  if(Music.playing&&(view!==lastView||view==="invite"))Music.stop();
  if(!$("#xp").hidden){XP.done=null;closeExperience()}
+ if(view==="studio"&&SB&&AUTH.ready&&!AUTH.user){lastView="studio";studioGate();return}
  document.querySelectorAll("[data-view]").forEach(function(s){s.hidden=s.dataset.view!==view});
  document.querySelectorAll("[data-nav]").forEach(function(a){if(a.dataset.nav===view||(view==="category"&&a.dataset.nav==="templates")||(view==="invite"&&a.dataset.nav==="demo"&&isPlanDemo(invHashId())))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  if(view!==lastView||view==="invite")window.scrollTo(0,0);lastView=view;render();FX.kick()}
