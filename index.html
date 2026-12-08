@@ -963,7 +963,7 @@ footer.foot .wrap>span:has(.logo-foot){display:flex;align-items:center;gap:16px}
     <div class="steps">
       <div><b>1</b><h3>Design</h3><p>Choose one of 63 templates in five categories (wedding, parties, festivals, corporate and social), add your details, pick a soundtrack, an opening scene or a character greeting, and record a video message.</p></div>
       <div><b>2</b><h3>Send</h3><p>Share one link or a short code on WhatsApp. Guests open a sealed envelope that plays your intro and music.</p></div>
-      <div><b>3</b><h3>Celebrate</h3><p>Guests RSVP with their mood, add the date to their calendar, find the venue on Google Maps and send video wishes.</p></div>
+      <div><b>3</b><h3>Celebrate</h3><p>Guests RSVP, add the date to their calendar, find the venue on Google Maps and send video wishes.</p></div>
     </div>
 
     <div class="sec-head"><div><div class="label">The experience</div><h2>Features no paper card can match</h2><p>Designed for Pakistani celebrations, built to feel like an event before the event.</p></div></div>
@@ -1160,9 +1160,6 @@ footer.foot .wrap>span:has(.logo-foot){display:flex;align-items:center;gap:16px}
               </div>
             </div>
             <label class="f">Number of people, including you<input id="rHeads" type="number" min="1" max="20" value="1"></label>
-            <div style="display:grid;gap:8px"><span class="hint" style="font-weight:600">Pick your mood. It becomes your colour in the card's glow.</span>
-              <div class="moods" id="moodPick" role="radiogroup" aria-label="Your mood"></div>
-            </div>
             <label class="f">A blessing or note for the host<textarea id="rNote" maxlength="160" placeholder="Can't wait to dance at the Mehendi!"></textarea></label>
             <div class="wish-add">
               <span class="hint" style="font-weight:600">Add to your wish (optional)</span>
@@ -2268,7 +2265,7 @@ var FEATS=[
  ['<path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/>',"Video messages","Record or upload a greeting for your guests. Guests can send video wishes back with their RSVP."],
  ['<path d="M12 21s-7-6.2-7-11a7 7 0 1114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',"Google Maps","The venue opens in Google Maps with one tap, with directions from wherever the guest is."],
  ['<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',"Calendar and countdown","A live countdown to the minute, plus Add to Google Calendar or a calendar file for any phone."],
- ['<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16"/>',"Aura RSVP","Guests reply with a mood. Their colours glow around your card, and a credits roll lists everyone who's coming."],
+ ['<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16"/>',"Aura RSVP","Guests reply in one tap. Their replies make your card glow, and a credits roll lists everyone who's coming."],
  ['<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 14.5c3.5-.5 6.5 1.8 6.5 5.5"/>',"Kitty Circle","Members, monthly pot, who has paid, and a fair draw for next month's host, inside the kitty invitation."],
  ['<path d="M5 21c0-9 6-15 15-16-1 9-7 15-15 16z"/><path d="M5 21l8-8"/>',"Impact ledger (optional)","Hosts can show how much paper their event saved by not printing cards, or leave it off."],
  ['<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/>',"English and اردو","Switch any card to right-to-left Urdu Nastaliq in one tap, so elders read it in their own language."]
@@ -2356,7 +2353,6 @@ async function publish(e){e.preventDefault();var err=$("#studioErr");err.textCon
 
 /* ---------- INVITE ---------- */
 var curInv=null,countT=0,rVid=null;
-function buildMoodPick(){var el=$("#moodPick");MOODS.forEach(function(m,i){var l=h("label","mood");var r=document.createElement("input");r.type="radio";r.name="rMood";r.value=m.k;r.id="mood-"+m.k;if(i===0)r.checked=true;var s=h("span");var dot=h("i");dot.style.background=m.c;s.appendChild(dot);s.appendChild(document.createTextNode(m.n));l.appendChild(r);l.appendChild(s);el.appendChild(l)})}
 function gcalUrl(inv){var t=TPL[inv.tpl]||TEMPLATES[0];var d=eventStart(inv);if(!d)return "#";function f(x,dt){return x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0")+(dt?"T"+String(x.getHours()).padStart(2,"0")+String(x.getMinutes()).padStart(2,"0")+"00":"")}
  var dates;if(inv.time){var e=new Date(d.getTime()+3*3600e3);dates=f(d,1)+"/"+f(e,1)}else{var n=new Date(d);n.setDate(n.getDate()+1);dates=f(d)+"/"+f(n)}
  var q="action=TEMPLATE&text="+encodeURIComponent(inv.title||t.s.title)+"&dates="+dates+"&details="+encodeURIComponent((inv.msg||"")+"\n\nInvitation by Card Aura")+(inv.venue?"&location="+encodeURIComponent(inv.venue):"");
@@ -2387,14 +2383,14 @@ function showInvite(id,fresh){
   if(unseen){if(!inv.demo)lsSet("cardaura.seen."+id,true);setTimeout(function(){if(curInv===id&&lastView==="invite")openExperience(inv,function(){afterOpen(inv,id)})},250)}}
  renderInvCard(inv,id,false);
  $("#invCode").textContent=id;renderEdit(inv,id);
- $("#copyField").value="You're invited: "+inv.title+"\n"+fmtDate(inv.date,"en")+(inv.time?" at "+fmtTime(inv.time,"en"):"")+(inv.venue?"\n"+inv.venue:"")+"\n\nOpen your invitation on Card Aura with code "+id+". Tap the wax seal, turn your sound on, and RSVP with your mood.";
+ $("#copyField").value="You're invited: "+inv.title+"\n"+fmtDate(inv.date,"en")+(inv.time?" at "+fmtTime(inv.time,"en"):"")+(inv.venue?"\n"+inv.venue:"")+"\n\nOpen your invitation on Card Aura with code "+id+". Tap the wax seal, turn your sound on, and RSVP.";
  var rs=rsvpsFor(id);
  var st=$("#invStats");st.textContent="";st.hidden=!!inv.demo;st.appendChild(h("h3",null,"Guest list"));
  var yes=rs.filter(function(r){return r.status==="yes"}),maybe=rs.filter(function(r){return r.status==="maybe"}),no=rs.filter(function(r){return r.status==="no"});
  var heads=yes.reduce(function(a,r){return a+(+r.heads||1)},0);
  var g=h("div","stats");[[heads,"people coming"],[maybe.length,"maybe"],[no.length,"can't come"]].forEach(function(x){var d=h("div","stat");d.appendChild(h("b",null,num(x[0])));d.appendChild(h("span",null,x[1]));g.appendChild(d)});st.appendChild(g);
  if(yes.length){var cr=h("div","credits");var roll=h("div","roll");roll.style.setProperty("--dur",Math.max(10,yes.length*2.2+8)+"s");roll.appendChild(h("small",null,"Starring"));yes.forEach(function(r){roll.appendChild(h("b",null,r.name||"Guest"))});roll.appendChild(h("small",null,"Hosted by"));roll.appendChild(h("b",null,inv.host||"The host"));cr.appendChild(roll);st.appendChild(cr)}
- if(rs.length){var gl=h("div","guests");rs.forEach(function(r){var m=MOOD[r.mood]||MOODS[0];var s=h("span","guest "+(r.status||"yes"));var i=h("i");i.style.background=m.c;s.appendChild(i);s.appendChild(document.createTextNode((r.name||"Guest")+" · "+m.n+(r.status==="maybe"?" (maybe)":r.status==="no"?" (can't come)":"")));gl.appendChild(s)});st.appendChild(gl);
+ if(rs.length){var gl=h("div","guests");rs.forEach(function(r){var m=MOOD[r.mood]||MOODS[0];var s=h("span","guest "+(r.status||"yes"));var i=h("i");i.style.background=m.c;s.appendChild(i);s.appendChild(document.createTextNode((r.name||"Guest")+(r.status==="maybe"?" (maybe)":r.status==="no"?" (can't come)":"")));gl.appendChild(s)});st.appendChild(gl);
   st.appendChild(h("p","hint","The glow around the card is made from these colours. It gets brighter with every guest who says yes."))}
  else st.appendChild(h("p","empty","No replies yet. The first RSVP sets the colour of the card's glow."));
  var w=$("#invWall");w.textContent="";w.appendChild(h("h3",null,t.story?"Duas & wishes":"Wishes and blessings"));var notes=inv.demo?demoWishes(inv,t):rs.filter(function(r){return r.note||validAsset(r.video)||validAsset(r.audio)||validAsset(r.gif)||(r.sticker&&STICKERS[r.sticker])});
@@ -2567,7 +2563,7 @@ function render(){var v=lastView;if(v==="category"){var cm=location.hash.match(/
 function changed(){if(lastView)render();renderImpact()}
 
 /* ---------- init ---------- */
-renderPlans();renderOcc();renderBlooms();buildMega();renderFeatures();renderGallery();buildStudio();fillStudio();renderPreview();buildMoodPick();buildWishTools();renderImpact();
+renderPlans();renderOcc();renderBlooms();buildMega();renderFeatures();renderGallery();buildStudio();fillStudio();renderPreview();buildWishTools();renderImpact();
 
 $("#demoBtn").addEventListener("click",function(){openExperience(HERO_INV,null)});
 $("#xpSeal").addEventListener("click",openSeal);$("#xpFseal").addEventListener("click",openSeal);$("#xpFseal").innerHTML=SEAL_SVG;$("#embT").innerHTML=embossSVG();$("#embB").innerHTML=embossSVG();
