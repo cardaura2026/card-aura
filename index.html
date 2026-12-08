@@ -872,6 +872,12 @@ section.homev{padding-top:0}
 .nav button.nav-dd:hover,.nav button.nav-dd[aria-expanded="true"]{color:var(--ink)}
 .nav button.nav-dd[aria-current="page"]{color:var(--accent-deep);border-bottom-color:var(--accent)}
 a.chip{text-decoration:none;display:inline-block}
+.demo-plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.demo-plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.demo-plan{display:flex;align-items:center;justify-content:center;gap:12px;padding:22px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-decoration:none;color:var(--ink);font-family:'Cormorant Garamond',serif;font-size:1.7rem;transition:border-color .2s,transform .2s}
+.demo-plan:hover{border-color:var(--accent);transform:translateY(-2px)}
+.demo-pick a.chip{display:inline-flex;align-items:center;gap:8px}
+.demo-pick .medal{width:16px;height:16px}
 .demo-pick{display:grid;gap:10px;justify-items:center;text-align:center;margin:0 auto 26px;max-width:760px}
 .demo-pick .chips{justify-content:center}
 /* demo love story */
@@ -973,6 +979,14 @@ footer.foot .wrap>span:has(.logo-foot){display:flex;align-items:center;gap:16px}
       <div><h3>Follow Card Aura</h3><p>New templates, real celebrations and launch news on Instagram.</p></div>
       <a class="btn" href="https://www.instagram.com/CardAuraofficial/" target="_blank" rel="noopener">@CardAuraofficial</a>
     </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section data-view="demo" hidden>
+  <div class="wrap">
+    <div class="sec-head" style="margin-top:0"><div><div class="label">Live demo</div><h2>Choose a plan</h2></div></div>
+    <div class="demo-plans" id="demoPlans"></div>
   </div>
 </section>
 
@@ -1169,11 +1183,11 @@ footer.foot .wrap>span:has(.logo-foot){display:flex;align-items:center;gap:16px}
             </div>
             <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit" id="rsvpBtn">Send RSVP</button><span class="err" id="rsvpErr" role="alert"></span></div>
           </form>
-          <div class="panel" id="demoNote" hidden></div>
           <div class="panel" id="invStats"></div>
           <div class="panel" id="invKitty" hidden></div>
           <div class="panel" id="invWall"></div>
           <div class="panel" id="invEco"></div>
+          <div class="panel" id="demoNote" hidden></div>
         </div>
       </div>
     </div>
@@ -1717,7 +1731,7 @@ function demoWishes(inv,t){var a=(inv.p1||"").split(" ")[0]||"you",b=(inv.p2||""
   {name:"Wasiq Ahmed",mood:"festive",note:ann?"Ten years and still the best team I know. Happy anniversary, "+both+"!":"From the school bench to the stage. Nobody deserves this more than "+both+". Mubarak ho!"},
   {name:"Junaid Khalid",mood:"joyful",note:eng?"Finally made it official! Can't wait for the dholki nights. Bohat bohat mubarak.":"Saving my best dance moves for this one. See you there, InshaAllah!"},
   {name:"Shanzay Raza",mood:"romantic",note:"I remember when you two first started talking in class. Watching your story come full circle is beautiful. Love you both!"},
-  {name:"Amina Zia",mood:"elegant",note:"May Allah keep you both happy, healthy and together always. Ameen. Mubarak to both families!"},
+  {name:"Amina Zia",mood:"elegant",sticker:"mashallah",note:"May Allah keep you both happy, healthy and together always. Ameen. Mubarak to both families!"},
   {name:"Faseehullah Khan",mood:"excited",note:"MashaAllah! "+both+", wishing you a lifetime of love, laughter and barakah. Count me in for every function!"}]}
 function renderStory(inv,id){var t=TPL[inv.tpl]||TEMPLATES[0];var box=$("#invStory");box.textContent="";var sl=SL[storyLang];var st=h("div","story");storyVars(st,t);if(storyLang==="ur"){st.dir="rtl";st.lang="ur";st.classList.add("ur")}
  var hero=h("div","st-hero");hero.innerHTML=sceneSVG(t.story);var cv=h("canvas");cv.setAttribute("aria-hidden","true");hero.appendChild(cv);
@@ -1774,7 +1788,13 @@ function scratchEl(inv,id,sl){var wrap=h("div","scratch");var bg=h("div","scr-bg
  requestAnimationFrame(function(){requestAnimationFrame(paint)});return wrap}
 /* sample story invitations for the gallery Preview button */
 var DEMO={};
-function demoInv(id){var m=/^demo([a-z]+)$/.exec(id);if(!m)return null;var t=TPL[m[1]];if(!t||!t.story)return null;if(DEMO[id])return DEMO[id];var s=t.s;var base=40;
+var PLAN_DEMO={free:"ivory",silver:"ivory",gold:"mughal",platinum:"shalimar"};
+function demoInv(id){var m=/^demo([a-z]+)$/.exec(id);if(!m)return null;
+ if(PLAN_DEMO[m[1]]){if(DEMO[id])return DEMO[id];var pk=m[1],tp=TPL[PLAN_DEMO[pk]];if(!tp)return null;
+  if(tp.story){var sd=Object.assign({},demoInv("demo"+tp.id));sd.plan=pk;return DEMO[id]=sd}
+  var sh=TPL.shalimar.s,basic=isBasic(pk);
+  return DEMO[id]={tpl:tp.id,cat:tp.cat,lang:"en",eyebrow:tp.s.eyebrow,title:"Hamza & Areeba",host:sh.host,date:isoOffset(40),time:"19:00",venue:sh.venue,msg:sh.msg,pal:tp.pal.slice(),palOn:true,guests:300,music:basic?"none":tMusic(tp),intro:basic?"none":tIntro(tp),video:"",p1:sh.p1,p1par:sh.p1par,p2:sh.p2,p2par:sh.p2par,plan:pk,demo:true}}
+ var t=TPL[m[1]];if(!t||!t.story)return null;if(DEMO[id])return DEMO[id];var s=t.s;var base=40;
  var fns=(t.demoFns||[]).map(function(f){return{n:f[0],d:isoOffset(base+f[1]),t:f[2],v:f[3]}});var main=fns.filter(function(f){return t.demoMain===f.n})[0]||fns[0]||{d:isoOffset(base),t:"19:00",v:s.venue};
  return DEMO[id]={tpl:t.id,cat:t.cat,lang:"en",eyebrow:"",title:s.title,host:s.host,date:main.d,time:main.t,venue:main.v,msg:s.msg,pal:t.pal.slice(),palOn:true,guests:300,music:tMusic(t),intro:"none",video:"",bism:true,wording:"",p1:s.p1,p1par:s.p1par,p2:s.p2,p2par:s.p2par,scratch:true,fns:fns,demo:true}}
 
@@ -2361,7 +2381,7 @@ function showInvite(id,fresh){
   $("#invH").textContent=inv.title;$("#invLabel").textContent=(CATN[inv.cat]||"Event")+" invitation"+(inv.host?" · from "+inv.host:"");
   var unseen=inv.demo||!lsGet("cardaura.seen."+id,false);main.classList.toggle("story-mode",!!t.story);
   if(t.story){storyLang=inv.lang==="ur"?"ur":"en";storyPend=unseen;renderStory(inv,id)}else{$("#invStory").textContent="";renderWhen(inv);renderWhere(inv)}
-  renderVideo(inv);renderSong(inv);$("#rsvpForm").hidden=!!inv.demo;$("#mediaBtns").hidden=!ASSETS||isBasic(inv.plan);$("#rVidWrap").hidden=!ASSETS||isBasic(inv.plan);main.classList.toggle("free-plan",inv.plan==="free");$("#invShare").hidden=!!inv.demo;var dn=$("#demoNote");dn.hidden=!inv.demo;dn.textContent="";
+  renderVideo(inv);renderSong(inv);$("#rsvpForm").hidden=!!inv.demo&&!(isPlanDemo(id)&&inv.plan!=="free");$("#mediaBtns").hidden=!ASSETS||isBasic(inv.plan);$("#rVidWrap").hidden=!ASSETS||isBasic(inv.plan);main.classList.toggle("free-plan",inv.plan==="free");$("#invShare").hidden=!!inv.demo;var dn=$("#demoNote");dn.hidden=!inv.demo;dn.textContent="";
   if(inv.demo){dn.appendChild(h("h3",null,"Like this invitation?"));dn.appendChild(h("p","hint","This is a sample with made-up names. Make your own with your families, functions and venues, then share one link on WhatsApp."));var ub=h("a","btn","Use this template");ub.href="#studio";ub.addEventListener("click",function(){useTemplate(t.id)});dn.appendChild(ub)}
   if(unseen&&inv.plan==="free"){if(!inv.demo)lsSet("cardaura.seen."+id,true);unseen=false}
   if(unseen){if(!inv.demo)lsSet("cardaura.seen."+id,true);setTimeout(function(){if(curInv===id&&lastView==="invite")openExperience(inv,function(){afterOpen(inv,id)})},250)}}
@@ -2422,7 +2442,7 @@ function drawHost(inv,id,btn){var k=inv.kitty;var ms=k.members.slice();var elig=
  var pick=elig[Math.floor(Math.random()*elig.length)];btn.disabled=true;var steps=REDUCE?1:18,n=0;var nodes=document.querySelectorAll("#kmWrap .km");
  (function tick(){nodes.forEach(function(x){x.classList.remove("flash")});var idx=n<steps-1?elig[n%elig.length]:pick;if(nodes[idx])nodes[idx].classList.add("flash");n++;
   if(n<steps)setTimeout(tick,60+n*12);else{ms[pick]=Object.assign({},ms[pick],{drawn:true});setTimeout(function(){updateInvite(id,{kitty:Object.assign({},k,{members:ms,next:ms[pick].name})}).then(function(){toast(ms[pick].name+" hosts next month")}).catch(function(){btn.disabled=false;toast("Couldn't save the draw. Try again.")})},500)}})()}
-async function submitRsvp(e){e.preventDefault();var id=curInv;if(!id)return;var err=$("#rsvpErr");err.textContent="";var name=$("#rName").value.trim();
+async function submitRsvp(e){e.preventDefault();var id=curInv;if(!id)return;if(isPlanDemo(id)){toast("This is a demo, so your reply isn't saved.");return}var err=$("#rsvpErr");err.textContent="";var name=$("#rName").value.trim();
  if(!name){err.textContent="Add your name so the host knows who's coming.";$("#rName").focus();return}
  if(window.GuestNames&&GuestNames.checkName(name)){err.textContent="Write your own name, like “Ayesha Khan” or “Ayesha & family”. Generic names like “Aap” or “You and your family” aren't accepted.";$("#rName").focus();return}
  var st=(document.querySelector("input[name=rStatus]:checked")||{}).value||"yes";var mood=(document.querySelector("input[name=rMood]:checked")||{}).value||"excited";
@@ -2530,19 +2550,20 @@ $("#admInvCsv").addEventListener("click",function(){var em={};ADM.users.forEach(
 $("#admUserCsv").addEventListener("click",function(){var cnt={};ADM.inv.forEach(function(x){cnt[x.owner]=(cnt[x.owner]||0)+1});csvDl("cardaura-hosts.csv",[["Email","Joined","Last sign-in","Invitations"]].concat(ADM.users.map(function(u){return[u.email,u.created_at,u.last_sign_in_at,cnt[u.id]||0]})))});
 
 /* ---------- router ---------- */
-var VIEWS=["home","templates","studio","events","pricing","account","admin"];var lastView=null;
-var DEMO_DEFAULT="demoshalimar";
-function invHashId(){if(location.hash==="#demo")return DEMO_DEFAULT;var m=location.hash.match(/^#inv-([a-z0-9]+)$/);return m?m[1]:null}
-function renderDemoPick(id){var box=$("#demoPick");var isDemo=/^demo[a-z]+$/.test(id||"")&&!!demoInv(id);box.hidden=!isDemo;if(!isDemo)return;box.textContent="";box.appendChild(h("div","label","Live demo · tap the seal, turn your sound on"));var c=h("div","chips");c.setAttribute("role","group");c.setAttribute("aria-label","Sample invitations");TEMPLATES.filter(function(t){return t.story}).forEach(function(t){var a=h("a","chip",t.name);a.href="#inv-demo"+t.id;if("demo"+t.id===id)a.setAttribute("aria-pressed","true");c.appendChild(a)});box.appendChild(c)}
+var VIEWS=["home","demo","templates","studio","events","pricing","account","admin"];var lastView=null;
+function isPlanDemo(id){var m=/^demo([a-z]+)$/.exec(id||"");return !!(m&&PLAN_DEMO[m[1]])}
+function renderDemoPlans(){var el=$("#demoPlans");if(!el||el.childNodes.length)return;PLANS.forEach(function(p){var a=h("a","demo-plan");a.href="#inv-demo"+p.k;a.appendChild(h("span","medal "+p.k));a.appendChild(h("span",null,p.n));el.appendChild(a)})}
+function invHashId(){var m=location.hash.match(/^#inv-([a-z0-9]+)$/);return m?m[1]:null}
+function renderDemoPick(id){var box=$("#demoPick");var on=isPlanDemo(id);box.hidden=!on;if(!on)return;box.textContent="";var c=h("div","chips");c.setAttribute("role","group");c.setAttribute("aria-label","Plans");PLANS.forEach(function(p){var a=h("a","chip");a.href="#inv-demo"+p.k;a.appendChild(h("span","medal "+p.k));a.appendChild(document.createTextNode(p.n));if("demo"+p.k===id)a.setAttribute("aria-pressed","true");c.appendChild(a)});box.appendChild(c)}
 function route(){var raw=location.hash.slice(1);var hsh="";try{hsh=decodeURIComponent(raw)}catch(e){hsh=raw}
  var view=VIEWS.indexOf(hsh)>=0?hsh:((hsh==="demo"||/^inv-[a-z0-9]+$/.test(hsh))?"invite":(/^c-[a-z]+(\.[a-z-]+)?$/.test(hsh)&&CATSTYLE[hsh.slice(2).split(".")[0]])?"category":"home");
  if(view!=="invite")curInv=null;
  if(Music.playing&&(view!==lastView||view==="invite"))Music.stop();
  if(!$("#xp").hidden){XP.done=null;closeExperience()}
  document.querySelectorAll("[data-view]").forEach(function(s){s.hidden=s.dataset.view!==view});
- document.querySelectorAll("[data-nav]").forEach(function(a){if(a.dataset.nav===view||(view==="category"&&a.dataset.nav==="templates")||(view==="invite"&&a.dataset.nav==="demo"&&/^demo[a-z]+$/.test(invHashId()||"")))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ document.querySelectorAll("[data-nav]").forEach(function(a){if(a.dataset.nav===view||(view==="category"&&a.dataset.nav==="templates")||(view==="invite"&&a.dataset.nav==="demo"&&isPlanDemo(invHashId())))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  if(view!==lastView||view==="invite")window.scrollTo(0,0);lastView=view;render();FX.kick()}
-function render(){var v=lastView;if(v==="category"){var cm=location.hash.match(/^#c-([a-z]+)(?:\.([a-z-]+))?$/);if(cm&&CATSTYLE[cm[1]]){if(catShown!==cm[1])renderCategory(cm[1]);setCatSub(cm[1],cm[2]||"all",!!cm[2])}}else catShown="";if(v==="home")renderImpact();if(v==="events")renderEvents();if(v==="admin")renderAdmin();if(v==="invite"){var iid=invHashId();renderDemoPick(iid);if(iid)showInvite(iid)}}
+function render(){var v=lastView;if(v==="category"){var cm=location.hash.match(/^#c-([a-z]+)(?:\.([a-z-]+))?$/);if(cm&&CATSTYLE[cm[1]]){if(catShown!==cm[1])renderCategory(cm[1]);setCatSub(cm[1],cm[2]||"all",!!cm[2])}}else catShown="";if(v==="home")renderImpact();if(v==="demo")renderDemoPlans();if(v==="events")renderEvents();if(v==="admin")renderAdmin();if(v==="invite"){var iid=invHashId();renderDemoPick(iid);if(iid)showInvite(iid)}}
 function changed(){if(lastView)render();renderImpact()}
 
 /* ---------- init ---------- */
